@@ -28,6 +28,9 @@
 }
 .comfyui-body-right:has(> .vs-agent) { min-height: 0; } /* a long chat scrolls and never makes the page taller */
 .vs-agent.vs-wide { width: max(var(--vs-width), min(900px, 55vw)); }
+/* ComfyUI's App mode fills the window. It gets the columns left of the agent, so its controls stay free */
+.comfyui-body:has(.vs-agent) { position: relative; }
+.comfyui-body:has(.vs-agent) > .absolute.size-full { grid-area: 1 / 1 / -1 / -2; isolation: isolate; } /* isolate: its bars stay below the agent in a narrow window */
 .vs-agent > header { display: flex; align-items: center; gap: 4px; height: 48px; flex: none; padding: 0 8px 0 16px; border-bottom: 1px solid var(--vs-line); }
 .vs-agent .vs-icon { width: 32px; min-height: 32px; flex: none; padding: 0; border-color: transparent; background: none; color: var(--vs-muted); }
 .vs-agent .vs-icon:hover:not(:disabled) { background: var(--vs-raised); color: var(--vs-text); }
@@ -106,11 +109,11 @@
 .vs-editor { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #050506; overflow: hidden; }
 .vs-editor iframe { display: block; width: 100%; height: 100%; border: 0; }
 
-/* the button left of the profile */
-.vs-open {
+/* the buttons left of the profile */
+.vs-open, .vs-colab {
   display: flex; align-items: center; gap: 6px; flex: none; height: 28px; padding: 0 10px; border: 1px solid color-mix(in srgb, var(--fg-color) 18%, var(--comfy-menu-bg)); border-radius: 8px;
-  background: color-mix(in srgb, var(--fg-color) 8%, var(--comfy-menu-bg)); color: var(--fg-color); font: 500 13px/1 Inter, Arial, sans-serif; cursor: pointer;
+  background: color-mix(in srgb, var(--fg-color) 8%, var(--comfy-menu-bg)); color: var(--fg-color); font: 500 13px/1 Inter, Arial, sans-serif; cursor: pointer; text-decoration: none;
 }
-.vs-open:is(:hover, [aria-expanded="true"]) { background: color-mix(in srgb, var(--fg-color) 16%, var(--comfy-menu-bg)); }
-.vs-open:focus-visible { outline: 2px solid #0b8ce9; outline-offset: 1px; }
-@media (max-width: 640px) { .vs-open span { display: none; } }
+:is(.vs-open, .vs-colab):is(:hover, [aria-expanded="true"]) { background: color-mix(in srgb, var(--fg-color) 16%, var(--comfy-menu-bg)); }
+:is(.vs-open, .vs-colab):focus-visible { outline: 2px solid #0b8ce9; outline-offset: 1px; }
+@media (max-width: 640px) { :is(.vs-open, .vs-colab) span { display: none; } }

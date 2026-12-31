@@ -1,5 +1,25 @@
 <div align="center">
 
+# Video Studio for ComfyUI
+
+**Describe a video, get a finished one. Then edit it on a real timeline.**
+
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/romers352/ComfyUI/blob/feat/video-studio/custom_nodes/video_studio/Video_Studio_Colab.ipynb)
+
+<a href="custom_nodes/video_studio/README.md"><img src="custom_nodes/video_studio/docs/edit.webp" width="100%" alt="The Video Studio editor with a preview, clips and a timeline"></a>
+
+<sub>The robot film in the picture was drawn by a script, not made by an AI model. The screen is real.</sub>
+
+[How to start](custom_nodes/video_studio/README.md#start) · [What it does](custom_nodes/video_studio/README.md#what-it-does) · [Models](custom_nodes/video_studio/README.md#models) · [Guide](custom_nodes/video_studio/docs/GUIDE.md)
+
+This is a fork of [ComfyUI](https://github.com/Comfy-Org/ComfyUI) with Video Studio added. The README of ComfyUI follows. Its install steps give you ComfyUI without Video Studio, so use [How to start](custom_nodes/video_studio/README.md#start).
+
+</div>
+
+---
+
+<div align="center">
+
 # ComfyUI
 
 **The most powerful and modular AI engine for content creation.**
@@ -73,7 +93,6 @@ Other paths:
 - **[comfy-cli](https://www.comfy.org/cli)** if you prefer a CLI: `pip install comfy-cli && comfy install`.
 - **[Developer Platform](https://www.comfy.org/platform)** if you are deploying a workflow as a production API endpoint rather than running the app yourself.
 - **Manual install**, below, when you need control over your Python and Torch versions.
-- **[Google Colab](custom_nodes/video_studio/README.md)** with Video Studio: describe a video, get it made and edit it on a timeline.
 
 ### Manual install
 

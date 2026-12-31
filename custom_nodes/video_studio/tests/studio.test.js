@@ -684,3 +684,48 @@ test("a WebVTT file keeps every word, also signs that mean something in it (Fabl
   assert.deepStrictEqual(parse("\n\nWEBVTT\n\n00:01.000 --> 00:02.000\n<i>Tom</i> &amp; &#74;erry &#x110000;\n\n00:03.000 --> 00:04.000\n&nbsp;\n"), [{ start: 1, end: 2, text: "Tom & Jerry &#x110000;" }], "tags go, signs come back once, an empty line is no caption");
   assert.strictEqual(parse(toSRT([{ start: 0, end: 1, text: "Tom &amp; Jerry" }]))[0].text, "Tom &amp; Jerry", "SubRip has no such signs");
 });
+
+// ---------- the buttons Colab and Agent of ComfyUI's top bar ----------
+
+function topBar({ host = "localhost", settings = {}, bars = [] } = {}) {
+  let extension, changed;
+  const put = function (...nodes) { for (const node of nodes) { if (node.parentNode) node.parentNode.nodes = node.parentNode.nodes.filter((other) => other !== node); node.parentNode = this; } this.nodes.unshift(...nodes); };
+  const context = {
+    URL, location: { hostname: host }, window: { addEventListener() {} }, icon: () => null, Agent: class {},
+    el: (tag, props) => ({ tag, ...props, get isConnected() { return !!this.parentNode; } }),
+    app: { registerExtension: (made) => { extension = made; }, extensionManager: { setting: { get: (name) => settings[name] }, registerSidebarTab() {} } },
+    document: { head: { append() {} }, querySelector: () => bars[0] || null, querySelectorAll: () => bars },
+    MutationObserver: class { constructor(work) { changed = work; } observe() {} },
+  };
+  const source = fs.readFileSync(path.join(__dirname, "../web/studio.js"), "utf8").replace(/^import .*$/gm, "").replaceAll("import.meta.url", '"http://localhost/"');
+  vm.runInNewContext(source, context);
+  extension.setup();
+  return { changed: () => changed(), names: (bar) => bar.nodes.map((node) => node["aria-label"]), runBar: () => extension.actionBarButtons.map((button) => button.label), bar: () => ({ nodes: [], prepend: put }) };
+}
+const LAYOUT = "Comfy.UI.TabBarLayout", TABS = "Comfy.Workflow.WorkflowTabsPosition", BOTH = ["Open in Google Colab", "Agent"];
+
+test("the Colab button is only missing where ComfyUI already runs in Colab", () => {
+  const shown = (host) => topBar({ host, settings: { [LAYOUT]: "Legacy" } }).runBar().includes("Colab");
+  for (const name of ["8188-gpu-t4-s-abc.us-central1-0.prod.colab.dev", "abc-8188-colab.googleusercontent.com"]) assert.ok(!shown(name), name);
+  for (const name of ["localhost", "127.0.0.1", "192.168.1.5", "", "colab.dev.example.com", "evilcolab.dev", "mygoogleusercontent.com", "comfy.example.com"]) assert.ok(shown(name), name);
+});
+
+test("the buttons move to the bar that is shown, and back", () => {
+  const bars = [], page = topBar({ bars }), graph = page.bar(), appMode = page.bar();
+  bars.push(graph);
+  page.changed();
+  assert.deepEqual(page.names(graph), BOTH);
+  bars.push(appMode); // the App mode: ComfyUI keeps the bar of the graph, but hides it
+  page.changed();
+  page.changed();
+  assert.deepEqual([page.names(graph), page.names(appMode)], [[], BOTH]);
+  bars.pop();
+  page.changed();
+  assert.deepEqual(page.names(graph), BOTH);
+});
+
+test("without a bar for workflow tabs at the top, the buttons are in the Run bar", () => {
+  assert.deepEqual(topBar({ settings: { [LAYOUT]: "Default", [TABS]: "Topbar" } }).runBar(), []);
+  assert.deepEqual(topBar({ settings: { [LAYOUT]: "Legacy", [TABS]: "Topbar" } }).runBar(), ["Colab", "Agent"]);
+  assert.deepEqual(topBar({ settings: { [LAYOUT]: "Default", [TABS]: "Sidebar" } }).runBar(), ["Colab", "Agent"]);
+});
