@@ -1,0 +1,269 @@
+/* Video Studio: the pages (pages.js) and a calmer look. Everything about pages is for wide windows only:
+   narrow ones keep FableCut's own layout (compact.css). */
+
+/* ── Colors: flat greys, one accent, no gradients; --dim is light enough to read (6.7:1 on panels) ── */
+:root {
+  --bg: #0f0f11; --panel: #1a1a1d; --panel-head: #1a1a1d; --panel-sub: #202024; --panel-2: #2a2a2f; --well: #121214;
+  --border: #2d2d33; --text: #e4e4e8; --dim: #a2a2ab; --accent-2: var(--accent);
+  --fill: #6a5af0; /* the accent as a surface: white text on it is 4.8:1, on --accent only 3.9:1 */
+}
+.btn.primary { background: var(--fill); }
+.btn.primary:hover { filter: brightness(.92); }
+.page-bar, .page-empty, .canvas-label, #btnCanvas, #btnMoreTools { display: none; }
+
+/* ── Panels lie side by side, parted by one line ── */
+[data-layout~="desktop"] .app { gap: 0; padding: 0; }
+[data-layout~="desktop"] .upper { gap: 1px; background: var(--border); }
+[data-layout~="desktop"] :is(.topbar, .panel) { border: 0; border-radius: 0; }
+[data-layout~="desktop"] :is(.panel-head, .side-tabs, .timeline-toolbar) { min-height: 40px; border-radius: 0; }
+[data-layout~="desktop"] .topbar { flex-basis: 44px; background: var(--panel); border-bottom: 1px solid var(--border); }
+[data-layout~="desktop"] .v-split { flex-basis: 5px; background: var(--bg); }
+
+/* ── Buttons: a frame only when it says something ── */
+[data-layout~="desktop"] .btn.tiny { min-height: 28px; padding: 4px 10px; border-radius: 6px; }
+[data-layout~="desktop"] :is(.timeline-toolbar, .transport, .topbar-right, .panel-head-title) .btn:not(.primary, .on) { border-color: transparent; background: transparent; }
+[data-layout~="desktop"] :is(.timeline-toolbar, .transport, .topbar-right, .panel-head-title) .btn:not(.primary, .on):hover { background: var(--panel-2); }
+
+[data-layout~="desktop"] #toast { bottom: 58px; } /* above the page bar */
+
+/* ── Which panels a page shows ── */
+[data-layout~="desktop"] .app { --side: clamp(230px, 21vw, 320px); --pool: clamp(250px, 26vw, 420px); }
+[data-layout~="desktop"] .app[data-page] .upper { grid-template-columns: minmax(0, 1fr); }
+[data-layout~="desktop"] .app[data-page] :is(.panel.bin, .panel.inspector, .panel.scopes) { display: none; }
+[data-layout~="desktop"] .app[data-page="media"] .upper { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+[data-layout~="desktop"] .app[data-page="edit"] .upper { grid-template-columns: var(--pool) minmax(0, 1fr) var(--side); }
+[data-layout~="desktop"] .app[data-page="ai"] .upper { grid-template-columns: minmax(0, 1fr) clamp(300px, 32vw, 440px); }
+[data-layout~="desktop"] .app[data-page="color"] .upper { grid-template-columns: clamp(220px, 24vw, 360px) minmax(0, 1fr) clamp(280px, 28vw, 380px); }
+[data-layout~="desktop"] .app[data-page="audio"] .upper { grid-template-columns: var(--pool) minmax(0, 1fr) clamp(300px, 42vw, 620px); }
+[data-layout~="desktop"] .app[data-page="export"] .upper { grid-template-columns: minmax(0, 1fr) var(--side); }
+[data-layout~="desktop"] .app:is([data-page="media"], [data-page="edit"], [data-page="audio"]) .panel.bin,
+[data-layout~="desktop"] .app:is([data-page="edit"], [data-page="ai"], [data-page="color"], [data-page="audio"], [data-page="export"]) .panel.inspector,
+[data-layout~="desktop"] .app[data-page="color"] .panel.scopes { display: flex; }
+[data-layout~="desktop"] .app[data-page="media"] :is(.timeline-panel, .v-split) { display: none; }
+[data-layout~="desktop"] .app:not([data-page="audio"]) .vu-meter { display: none; }
+[data-layout~="desktop"] .app[data-page="audio"] .monitor-stage { margin-right: 80px; overflow: visible; } /* the meter stands beside the picture, not on it */
+[data-layout~="desktop"] .app[data-page="audio"] .vu-meter { right: auto; left: calc(100% + 6px); transform-origin: bottom left; }
+[data-layout~="desktop"] .app[data-page="audio"] :is(.vu-tracks-wrap, .vu-tracks-toggle) { display: none; } /* the mixer shows the lanes */
+[data-layout~="desktop"] .track-head-tools { position: sticky; top: 0; z-index: 3; background: var(--panel); }
+
+/* the right panel: only the tabs of this page; a single one is its title */
+[data-layout~="desktop"] .side-tabs { align-items: stretch; justify-content: flex-start; gap: 4px; padding: 0 8px; }
+[data-layout~="desktop"] .side-tabs button { display: none; flex: none; padding: 0 10px; font-size: 13px; }
+[data-layout~="desktop"] .app[data-page="edit"] .side-tabs [data-side="inspector"],
+[data-layout~="desktop"] .app[data-page="ai"] .side-tabs :is([data-side="studio"], [data-side="transcript"]),
+[data-layout~="desktop"] .app[data-page="color"] .side-tabs [data-side="color"],
+[data-layout~="desktop"] .app[data-page="audio"] .side-tabs :is([data-side="mixer"], [data-side="inspector"]) { display: block; }
+[data-layout~="desktop"] .app:not([data-page="ai"], [data-page="audio"]) .side-tabs button { border-color: transparent; color: var(--text); cursor: default; }
+
+/* ── The bar with the pages ── */
+[data-layout~="desktop"] .page-bar { display: flex; flex: 0 0 46px; justify-content: center; gap: 4px; background: var(--panel); border-top: 1px solid var(--border); }
+.page-bar button { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 104px; padding: 0 14px; border: 0; border-top: 2px solid transparent; background: none; color: var(--dim); font: inherit; cursor: pointer; }
+.page-bar button:hover { background: var(--panel-sub); color: var(--text); }
+.page-bar button[aria-current="page"] { border-top-color: var(--accent); background: var(--panel-sub); color: #fff; }
+.page-bar button:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
+.page-bar svg { flex: none; width: 17px; height: 17px; }
+.app:has(.studio-job) .page-bar [data-page="ai"]::after { content: "working"; padding: 0 7px; border-radius: 9px; background: var(--fill); color: #fff; font-size: 11px; line-height: 18px; }
+
+/* ── Top bar ── */
+[data-layout~="desktop"] :is(#wsSwitch, .layout-tools) { display: none; }
+[data-layout~="desktop"] .m-acts { display: flex; margin-left: auto; }
+[data-layout~="desktop"] .m-acts > .m-btn:not(.m-more) { display: grid; place-items: center; width: 32px; height: 30px; border: 0; border-radius: 6px; background: none; color: var(--text); cursor: pointer; }
+[data-layout~="desktop"] .m-acts > .m-btn:hover { background: var(--panel-2); }
+[data-layout~="desktop"] .m-acts :is(.m-more, .m-export) { display: none; }
+[data-layout~="desktop"] .m-acts .m-ico { width: 17px; height: 17px; }
+[data-layout~="desktop"] .app[data-page="export"] #btnExport { display: none; }
+.studio-name { font-size: 0; } /* the word "Project" is for screen readers */
+.studio-name input { font-size: 14px; }
+[data-layout~="desktop"] .studio-name input { border-color: transparent; font-weight: 600; }
+[data-layout~="desktop"] .studio-name input:is(:hover, :focus) { border-color: var(--border); }
+
+/* ── Monitor: one button for the format of the video ── */
+[data-layout~="desktop"] .panel.monitor { position: relative; container: monitor / inline-size; }
+@container monitor (max-width: 600px) {
+  .transport { grid-template-columns: auto minmax(0, 1fr); row-gap: 0; }
+  .transport-btns { justify-self: center; }
+  .transport-end { grid-column: 1 / -1; } /* Insert and Replace, or IN and OUT, get a row of their own */
+  .transport :is(#btnMarkIn, #btnMarkOut, #btnSpeed) { display: none; } /* keys I, O and L do the same */
+}
+@container monitor (max-width: 380px) { .transport :is(.tc-slash, #tcTotal) { display: none; } }
+@container monitor (max-width: 300px) { #btnCanvas > * { display: none; } }
+@container monitor (max-width: 270px) { .transport :is(#btnHome, #btnEnd) { display: none; } }
+@container monitor (max-width: 230px) {
+  .transport { grid-template-columns: 1fr; justify-items: center; }
+  .panel-head #btnCanvas.btn { display: none; }
+}
+[data-layout~="desktop"] .panel.monitor > .panel-head { padding: 0 10px; border-bottom: 0; }
+[data-layout~="desktop"] .monitor-mode .btn.on { border-color: transparent; background: var(--panel-2); color: #fff; }
+[data-layout~="desktop"] #btnCanvas { display: inline-block; border-color: transparent; background: transparent; letter-spacing: 0; text-transform: none; }
+[data-layout~="desktop"] #btnCanvas::after { content: "▾"; margin-left: 6px; }
+[data-layout~="desktop"] #btnCanvas:is(:hover, [aria-expanded="true"]) { background: var(--panel-2); }
+[data-layout~="desktop"] .panel.monitor:has(#btnMonSource.on) #btnCanvas { display: none; }
+[data-layout~="desktop"] #canvasSettings { display: none; }
+[data-layout~="desktop"] #canvasSettings.open { position: absolute; z-index: 30; top: 38px; right: 10px; display: grid; grid-template-columns: auto 190px; align-items: center; gap: 10px 14px; padding: 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--panel-sub); box-shadow: 0 10px 30px #000a; letter-spacing: 0; }
+[data-layout~="desktop"] #canvasSettings .canvas-label { display: block; font-weight: 400; }
+[data-layout~="desktop"] #canvasSettings select { width: 100%; min-height: 30px; }
+
+/* ── Timeline tools: the rest is under More ── */
+[data-layout~="desktop"] .timeline-toolbar { gap: 4px; padding: 5px 10px; }
+[data-layout~="desktop"] .timeline-toolbar :is(#btnCloseGap, #btnNextGap, #btnRippleDelete, #btnLift, #btnExtract, #btnTrimIO, #btnWorkAreaPlay, #btnAudioHold, .tiny-label), [data-layout~="desktop"] #btnAdjust { position: absolute; visibility: hidden; } /* search (Ctrl+K) lists only what has a place on the page */
+[data-layout~="desktop"] #btnMoreTools { display: inline-block; }
+[data-layout~="desktop"] .app[data-page="export"] .timeline-toolbar :is(.tool-seg, #btnSplit, #btnTransition, #btnDelete, .snap-seg, #btnMarkers, #btnMoreTools) { position: absolute; visibility: hidden; } /* only to look at */
+[data-layout~="desktop"] .tool-seg { flex: none; }
+@media (max-width: 960px) {
+  [data-layout~="desktop"] :is(#btnSplit, #btnDelete, #btnSnap, #btnMarkers) { font-size: 0; } /* the icon and the tooltip stay */
+  [data-layout~="desktop"] #btnSplit .gx { font-size: 13px; }
+}
+@media (max-width: 800px) { [data-layout~="desktop"] #zoomSlider { display: none; } } /* Ctrl and the wheel do it, and Fit */
+#btnMoreTools::after { content: "▾"; margin-left: 6px; }
+
+/* room to hit: 24 px at least */
+[data-layout~="desktop"] .track-headers { width: 114px; }
+[data-layout~="desktop"] .track-head :is(.track-toggle, .track-lock, .track-solo) { width: 24px; height: 24px; }
+[data-layout~="desktop"] .track-head .track-id { min-height: 24px; min-width: 26px; text-align: center; }
+[data-layout~="desktop"] :is(#btnSnapMenu, .kf-btn) { min-width: 24px; min-height: 24px; }
+[data-layout~="desktop"] :is(.bin-tools select, .bin-row, .scopes select, .mix-out, .mix-pan, .mix-db, .mix-fx, .mix-m, .mix-s, .zoom-slider, #zoomSlider, .panel input[type="range"]:not(.mix-fader)) { min-height: 24px; }
+[data-layout~="desktop"] .vu-meter button { min-width: 24px; min-height: 24px; }
+
+/* ── Media bin: the places on the left, what is in them on the right ── */
+#binTabs { overflow-x: auto; }
+#binTabs :is(svg, small) { display: none; }
+[data-layout~="desktop"] .app:is([data-page="media"], [data-page="edit"], [data-page="audio"]) .panel.bin { display: grid; grid-template: auto auto auto minmax(0, 1fr) / auto minmax(0, 1fr); }
+[data-layout~="desktop"] .panel.bin > :not(#binTabs) { grid-column: 2; }
+[data-layout~="desktop"] #binSubTabs { grid-row: 2; }
+[data-layout~="desktop"] .panel.bin > :is(#binTools, .pool-tools) { grid-row: 3; }
+[data-layout~="desktop"] .panel.bin > .bin-list { grid-row: 4; }
+[data-layout~="desktop"] #binTabs { grid-area: 1 / 1 / -1 / 2; flex-direction: column; gap: 2px; width: 68px; padding: 6px 4px; border: 0; border-right: 1px solid var(--border); background: var(--panel); overflow: hidden auto; }
+[data-layout~="desktop"] #binTabs button { display: grid; flex: none; justify-items: center; gap: 4px; padding: 8px 2px; border: 0; border-radius: 6px; background: none; color: var(--dim); font-size: 11px; }
+[data-layout~="desktop"] #binTabs button:is(:hover, .on) { background: var(--panel-2); color: var(--text); }
+[data-layout~="desktop"] #binTabs button.on { color: #fff; }
+#binTabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+[data-layout~="desktop"] #binTabs svg { display: block; width: 18px; height: 18px; }
+[data-layout~="desktop"] .app[data-page="media"] #binTabs { width: 172px; padding: 10px 8px; }
+[data-layout~="desktop"] .app[data-page="media"] #binTabs button { grid-template-columns: auto 1fr auto; justify-items: start; align-items: center; gap: 10px; padding: 8px 10px; font-size: 13px; }
+[data-layout~="desktop"] .app[data-page="media"] #binTabs small { display: block; color: var(--dim); font-size: 12px; }
+
+/* ── The pool: everything ComfyUI has made, and its assets (pool.js) ── */
+.pool-tools { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 10px 4px; }
+.pool-tools[hidden], .pool-folders[hidden], .pool :is([hidden]) { display: none; }
+.pool-tools > input { flex: 1 1 110px; min-width: 0; min-height: 28px; padding: 4px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--well); color: var(--text); font: inherit; font-size: 12px; }
+.pool-tools > select { flex: 0 1 118px; min-width: 0; min-height: 28px; padding: 3px 6px; border: 1px solid var(--border); border-radius: 6px; background: var(--panel-2); color: var(--text); font: inherit; font-size: 12px; }
+.pool-folders { display: flex; flex: 1 0 100%; gap: 4px; padding-bottom: 4px; overflow-x: auto; }
+.pool-folders button { flex: none; min-height: 26px; padding: 2px 10px; border: 0; border-radius: 13px; background: var(--panel-2); color: var(--dim); font: inherit; font-size: 12px; cursor: pointer; }
+.pool-folders button[aria-pressed="true"] { background: var(--fill); color: #fff; }
+.pool-folders small { margin-left: 6px; font-size: 11px; opacity: .85; }
+.bin-list.pool:not(.hidden) { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); grid-auto-rows: max-content; align-content: start; gap: 8px; padding: 4px 10px 12px; }
+.pool > :not(.pool-item) { grid-column: 1 / -1; }
+.pool-day { margin: 8px 0 0; color: var(--dim); font-size: 12px; font-weight: 600; }
+.pool-says { margin: 0; padding: 14px 4px; color: var(--dim); font-size: 13px; line-height: 1.5; }
+.pool-rest { height: 40px; }
+.bin-list.pool .pool-item { position: relative; display: block; padding: 0; border: 0; border-radius: 6px; background: none; cursor: grab; }
+.bin-list.pool .pool-thumb { position: relative; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 6px; background: var(--well); font-size: 24px; overflow: hidden; }
+.pool-thumb :is(img, video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.pool-thumb video { visibility: hidden; background: #000; }
+.pool-thumb video.on { visibility: visible; }
+.pool-thumb:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pool-item.selected .pool-thumb { box-shadow: 0 0 0 2px var(--accent); }
+.pool-item.used .pool-thumb::after { content: "In use"; position: absolute; left: 5px; bottom: 5px; padding: 0 6px; border-radius: 8px; background: #000c; color: #fff; font-size: 11px; line-height: 16px; }
+.pool-item .bin-meta { padding: 5px 2px 2px; }
+.bin-list.pool .pool-item > button { position: absolute; top: 5px; display: grid; place-items: center; width: 26px; min-height: 26px; padding: 0; border: 0; border-radius: 6px; background: #000c; color: #fff; opacity: 0; }
+.bin-list.pool .pool-item > .bin-add { right: 5px; }
+.bin-list.pool .pool-item > .pool-more { left: 5px; }
+.bin-list.pool .pool-item:is(:hover, :focus-within) > button { opacity: 1; }
+.bin-list.pool .pool-item > button:is(:hover, :focus-visible) { background: var(--fill); }
+@media (hover: none) { .bin-list.pool .pool-item > button { opacity: 1; } }
+[data-layout~="desktop"] .app[data-page="media"] .bin-list.pool:not(.hidden) { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px 12px; padding: 4px 16px 16px; }
+[data-layout~="desktop"] .app[data-page="media"] .pool-tools { padding: 12px 16px 4px; }
+
+/* ── Camera moves (camera.js) ── */
+.studio-moves:not([hidden]) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; width: min(340px, calc(100vw - 12px)); max-height: 80vh; padding: 8px; overflow-y: auto; }
+.studio-moves button { display: grid; gap: 5px; padding: 4px 4px 6px; border: 0; border-radius: 6px; background: none; color: var(--text); font: inherit; font-size: 12px; cursor: pointer; }
+.studio-moves button:is(:hover, :focus-visible) { background: var(--panel-2); }
+.studio-moves button:focus-visible { outline: 2px solid var(--accent); }
+.studio-moves span { display: block; aspect-ratio: 16 / 9; border-radius: 4px; background: #000; overflow: hidden; }
+.studio-moves i { display: block; width: 100%; height: 100%; background: linear-gradient(135deg, #3d4a6b, #b07a55) center / cover; }
+.studio-moves [aria-pressed="true"] span { box-shadow: 0 0 0 2px var(--accent); }
+.studio-camera .insp-row > :is(button, select) { flex: 1; min-height: 28px; text-align: left; }
+#studioMove::after { content: "▾"; float: right; }
+
+/* ── The files of this edit ── */
+[data-layout~="desktop"] :is(.bin-fav, .bin-uses) { display: grid; place-items: center; min-width: 24px; min-height: 24px; opacity: 1; }
+.bin-uses.none { color: var(--dim); }
+.panel.bin:has(#fileInput:focus-visible) #btnImport { outline: 2px solid var(--accent); outline-offset: 2px; }
+[data-layout~="desktop"] .app[data-page="media"] #btnImport { background: var(--fill); color: #fff; }
+.mix-body .mix-fader { width: 24px; }
+.bin-start { display: grid; justify-items: center; gap: 10px; margin-top: 22px; }
+[data-layout~="desktop"] .bin-side { flex-direction: row; }
+[data-layout~="desktop"] .app:not([data-page="media"]) .bin-uses.none { visibility: hidden; }
+#libList .lib-head, .bin-subtabs:has([data-tab="sfx"]:not(.hidden)) { display: none; } /* one list needs no tabs */
+[data-layout~="desktop"] .app[data-page="media"] .bin-actions { justify-content: flex-start; padding-inline: 6px; }
+[data-layout~="desktop"] .app[data-page="media"] .bin-actions .btn { flex: none; padding-inline: 18px; }
+[data-layout~="desktop"] .app[data-page="media"] .bin-subtabs { gap: 8px; padding-inline: 16px; }
+[data-layout~="desktop"] .app[data-page="media"] .bin-tools { flex-wrap: nowrap; padding: 12px 16px 0; }
+[data-layout~="desktop"] .app[data-page="media"] .bin-tools select { flex: 0 1 130px; }
+[data-layout~="desktop"] .app[data-page="media"] .bin-item:not(.bin-row, .lib-item, .comp-item) { flex-wrap: wrap; align-content: start; }
+[data-layout~="desktop"] .app[data-page="media"] .bin-item:not(.bin-row, .lib-item, .comp-item) > .bin-thumb { width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 6px; font-size: 28px; }
+[data-layout~="desktop"] .app[data-page="media"] .bin-item:not(.bin-row, .lib-item, .comp-item) > .bin-meta { flex: 1 0 100%; }
+[data-layout~="desktop"] .app[data-page="media"] .bin-item:not(.bin-row) .bin-add { display: inline-block; }
+[data-layout~="desktop"] .app:not([data-page="media"]) .bin-item:is(:hover, :focus-within, .selected) .bin-add { display: inline-block; }
+[data-layout~="desktop"] .app:not([data-page="media"]) #btnNewFolder, .panel.bin:not(:has(#binTabs [data-tab="project"].on)) #btnNewFolder { display: none; }
+[data-layout~="desktop"] .app[data-page="media"] :is(#btnReplace, .tc-io.idle) { display: none; }
+[data-layout~="desktop"] .app[data-page="media"] .transport { grid-template-columns: auto 1fr; padding-bottom: 14px; }
+[data-layout~="desktop"] .app[data-page="media"] .transport-btns { justify-self: end; }
+[data-layout~="desktop"] .app[data-page="media"] .transport-end { grid-column: 1 / -1; justify-content: flex-end; }
+[data-layout~="desktop"] .app[data-page="media"] #btnInsert { width: auto; padding: 6px 14px; border-color: transparent; background: var(--fill); color: #fff; }
+[data-layout~="desktop"] .app[data-page="media"] #btnInsert:disabled { opacity: .4; }
+[data-layout~="desktop"] .app[data-page="media"] #btnInsert svg { display: none; }
+[data-layout~="desktop"] .app[data-page="media"] #btnInsert::after { content: "Add to timeline"; }
+[data-layout~="desktop"] .app:not([data-page="media"]) :is(#binFilter, #binSort, #binSortDir, #binViewBtn) { display: none; }
+[data-layout~="desktop"] .bin-item { padding: 8px 8px 8px calc(8px + var(--bin-depth, 0) * 14px); border-color: transparent; background: transparent; }
+[data-layout~="desktop"] .bin-item[style*="--bin-depth"]:not([style*="--bin-depth: 0"], .selected) { border-radius: 0 6px 6px 0; box-shadow: inset 3px 0 var(--accent); } /* a file in an open folder */
+[data-layout~="desktop"] .app[data-page="media"] .bin-item:not([style*="--bin-depth: 0"]) + .bin-item[style*="--bin-depth: 0"] { grid-column-start: 1; } /* what is outside begins a new row */
+[data-layout~="desktop"] .bin-item:hover { border-color: transparent; background: var(--panel-2); }
+[data-layout~="desktop"] .bin-item.selected { border-color: var(--accent); }
+[data-layout~="desktop"] .app[data-page="media"] .bin-list:not(.hidden):not(:has(.bin-row, .bin-colhead)) { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); align-content: start; gap: 12px; padding: 16px; }
+[data-layout~="desktop"] .app[data-page="media"] .bin-list > :not(.bin-item, .comp-item) { grid-column: 1 / -1; }
+
+/* ── Inspector ── */
+[data-layout~="desktop"] #inspector { padding: 0; }
+[data-layout~="desktop"] #inspector .insp-section { margin: 0; padding: 0 14px 12px; border-bottom: 1px solid var(--border); border-radius: 0; background: none; }
+[data-layout~="desktop"] #inspector .insp-section > h3 { margin: 0 -14px; padding: 11px 14px; border: 0; color: var(--text); font-size: 13px; font-weight: 600; letter-spacing: 0; text-transform: none; cursor: pointer; }
+[data-layout~="desktop"] #inspector .insp-section > h3:hover { background: var(--panel-sub); }
+[data-layout~="desktop"] #inspector .insp-section > h3::before { content: "▾"; display: inline-block; width: 16px; color: var(--dim); }
+[data-layout~="desktop"] #inspector .insp-section > h3[aria-expanded="false"]::before { content: "▸"; }
+[data-layout~="desktop"] #inspector .insp-section > h3[aria-expanded="false"] ~ * { display: none; }
+[data-layout~="desktop"] #inspector .insp-section:has(> h3[aria-expanded="false"]) { padding-bottom: 0; }
+[data-layout~="desktop"] #inspector .clip-flags { margin: 0; padding: 10px 14px; border-bottom: 1px solid var(--border); }
+#inspector h3:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+/* ── Color and Audio ── */
+.cp-looks select { padding: 5px 8px; border: 1px solid var(--border); border-radius: 6px; background-color: var(--panel-2); color: var(--text); font: inherit; }
+[data-layout~="desktop"] .app[data-page="audio"] .mixer { padding: 12px; overflow-y: auto; }
+[data-layout~="desktop"] .app[data-page="audio"] .mixer-strips { min-height: 264px; } /* in a low window the faders keep a useful length */
+[data-layout~="desktop"] .app[data-page="audio"] .mix-strip { width: 78px; border-color: transparent; border-top-color: var(--strip-color); background: var(--panel-sub); }
+
+/* ── AI ── */
+[data-layout~="desktop"] .studio { padding: 6px 16px 16px; }
+[data-layout~="desktop"] .studio-part > summary { padding: 11px 2px; }
+[data-layout~="desktop"] .app[data-page="ai"] .studio-exports { display: none; }
+
+/* ── Export: the settings on the left, the finished videos on the right ── */
+[data-layout~="desktop"] .app[data-page="export"] { --setup: clamp(300px, 27vw, 380px); }
+[data-layout~="desktop"] .app[data-page="export"] :is(.upper, .v-split, .timeline-panel) { margin-left: var(--setup); }
+[data-layout~="desktop"] .app[data-page="export"] ~ #exportSetup:not(.hidden) { z-index: 5; inset: 45px auto 47px 0; display: block; width: clamp(300px, 27vw, 380px); border-right: 1px solid var(--border); background: var(--panel); backdrop-filter: none; }
+[data-layout~="desktop"] .app[data-page="export"] ~ #exportSetup > .dialog { width: 100%; max-height: 100%; padding: 14px 18px; border: 0; border-radius: 0; background: none; box-shadow: none; }
+[data-layout~="desktop"] #exportSetup :is(#btnCancelSetup, .export-skip) { display: none; }
+[data-layout~="desktop"] #exportSetup #btnStartExport { flex: 1; padding: 10px; }
+[data-layout~="desktop"] .app[data-page="export"] :is(.side-tabs, .studio > :not(.studio-exports)) { display: none; }
+.studio-exports::before { content: "Finished videos"; display: block; margin: 8px 0 12px; font-weight: 600; }
+.studio-exports:empty::after { content: "They appear here, ready to play and download. Earlier ones are in the folder output/video_studio."; color: var(--dim); }
+[data-layout~="desktop"] .app[data-page="export"].nothing .page-empty { position: fixed; z-index: 5; inset: 45px auto 47px 0; display: grid; align-content: center; justify-items: center; gap: 10px; width: var(--setup); padding: 24px; border-right: 1px solid var(--border); background: var(--panel); text-align: center; }
+.page-empty h2 { font-size: 16px; }
+.page-empty p { color: var(--dim); }
+
+/* ── The timeline ── */
+.tracks-content { isolation: isolate; } /* the edges of clips lay on the time ruler */
+.insert-mark { position: absolute; z-index: 6; width: 3px; margin-left: -1.5px; border-radius: 2px; background: #fff; box-shadow: 0 0 0 2px var(--accent); pointer-events: none; }
+.tracks-content:has(.insert-mark) .snap-line { display: none; }
+.gap-mark { position: absolute; z-index: 4; display: grid; place-items: center; overflow: hidden; border: 1px dashed var(--accent); border-radius: 4px; background: #7b6cff2e; color: #fff; font-size: 11px; white-space: nowrap; pointer-events: none; }
+[data-layout~="desktop"] .app.nothing:is([data-page="edit"], [data-page="audio"], [data-page="ai"]) .tracks-content::after { content: "Your clips go here. Drag a file from the list, or press + on it"; position: absolute; inset: 0; display: grid; place-items: center; color: var(--dim); pointer-events: none; }
+[data-layout~="desktop"] .app.nothing[data-page="ai"] .tracks-content::after { content: "The AI puts its clips here"; }

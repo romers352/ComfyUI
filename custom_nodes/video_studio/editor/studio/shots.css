@@ -1,0 +1,30 @@
+/* shots.js, in the editor and in ComfyUI: the colors come from the text around it */
+.shots { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.shots p { margin: 0; }
+.shots + .studio-row { margin-top: 10px; }
+.shots ol { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.shots li { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.shots li.drawn:not(.large) { grid-template-columns: 112px minmax(0, 1fr); }
+.shots li.drawn:not(.large) > :not(.shots-picture, textarea) { grid-column: 1 / -1; }
+.shots-head, .shots-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.shots-head b { flex: 1; font-weight: 600; }
+.shots-head button { min-width: 28px; min-height: 28px; }
+.shots li > .btn { justify-self: start; }
+.shots textarea { width: 100%; box-sizing: border-box; padding: 6px 8px; border: 1px solid color-mix(in srgb, currentColor 45%, transparent); border-radius: 6px; background: none; color: inherit; font: inherit; font-size: 13px; line-height: 1.45; resize: vertical; field-sizing: content; max-height: 40vh; }
+.shots .shots-picture { display: block; width: 100%; min-height: 0; padding: 0; border: 0; border-radius: 6px; background: none; overflow: hidden; cursor: zoom-in; }
+.shots .large .shots-picture { cursor: zoom-out; }
+.shots-picture img { display: block; width: 100%; max-height: 60vh; aspect-ratio: var(--shape); object-fit: contain; }
+.shots-note { font-size: 12px; color: color-mix(in srgb, currentColor 76%, transparent); }
+.shots-note:empty, .shots [hidden] { display: none; }
+.shots button[aria-disabled="true"] { opacity: 0.45; cursor: default; }
+
+/* cast.js: the names of the cast under a text field */
+.cast-names { display: flex; flex-wrap: wrap; gap: 6px; max-height: 68px; overflow-y: auto; }
+.cast-names[hidden] { display: none; }
+.cast-names button { min-height: 28px; font-size: 12px; }
+.cast-names button:focus-visible { outline-offset: -2px; } /* the row cuts off what is outside */
+.shots > .cast-names { padding: 6px 0; background: var(--vs-ground, var(--panel)); }
+@media (min-height: 600px) { /* in a low window they would hide the shot */
+  .shots > .cast-names { position: sticky; z-index: 1; top: 0; }
+  .cast-names:not([hidden]) ~ :is(ol, .shots-row) :is(textarea, button), .cast-names:not([hidden]) ~ .vs-main { scroll-margin-top: 92px; } /* not under the names when the keyboard gets there */
+}

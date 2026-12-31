@@ -1,0 +1,94 @@
+/* Video Studio: our tab, and the parts of the editor that need FableCut's own server */
+#projectName, #btnProjectsDash, #btnImportUrl, #btnProxy, .pack-search,
+#dlvBody, #dlvSaveBtn, #dlvDeleteBtn, #dlvSaveRow, #dlvBatch, #btnOpenQueue, #btnQueueExport, #btnBatchExport, #exportProfileHint, .engine-opt { display: none !important; }
+
+.btn[hidden] { display: none; }
+.btn:is(:disabled, [aria-disabled="true"]) { opacity: 0.45; cursor: default; }
+.ctx-menu { max-height: calc(100vh - 12px); box-sizing: border-box; overflow-y: auto; }
+.studio-name { display: inline-flex; align-items: center; gap: 6px; color: #a3a3ad; font-size: 12px; }
+.studio-name input { width: min(24vw, 260px); padding: 5px 8px; border: 1px solid var(--border); border-radius: 6px; background: transparent; color: var(--text); font: inherit; }
+#studioEdits::after { content: "▾"; margin-left: 6px; }
+.studio-edits { max-width: min(360px, 90vw); max-height: 70vh; overflow-y: auto; }
+.studio-edits span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.studio-edits small { flex: none; color: var(--dim); }
+#studioSaved { margin-left: 8px; color: #a3a3ad; font-size: 12px; }
+#studioSaved.bad { color: #ff8a80; }
+[data-layout~="phone"] #studioSaved:not(.bad) { position: absolute; clip-path: inset(50%); }
+[data-layout~="phone"] #studioSaved.bad { position: fixed; z-index: 5; top: calc(var(--m-top) + var(--safe-t)); left: 0; margin: 0; padding: 3px 12px; background: var(--panel); } /* under the bar, which is full */
+[data-layout="phone landscape"] #studioSaved.bad { top: var(--safe-t); left: calc(48px + var(--safe-l)); } /* the bar is at the side */
+[data-layout~="phone"] :is(.studio-name, .studio-name input) { flex: 1 1 0; min-width: 0; }
+[data-layout~="phone"] :is(.m-name:empty, .m-name:not(:empty) ~ .studio-name) { display: none; }
+.studio { flex: 1; min-height: 0; overflow-y: auto; padding: 10px; }
+.studio.hidden { display: none; }
+/* narrow windows show one panel at a time: ours too (the rules of compact.css for the other panels) */
+[data-layout~="phone"] .app[data-sheet="studio"] .panel.inspector { visibility: visible; transform: none; opacity: 1; }
+[data-layout~="tablet"] .app[data-sheet="studio"] .panel.inspector { visibility: visible; position: static; width: auto; height: auto; grid-area: 1 / 2; border-left: 1px solid var(--border); }
+.studio-done { margin-bottom: 12px; }
+.studio-done video { width: 100%; border-radius: 6px; background: #000; }
+.studio-messages { display: none; flex: none; max-height: 40%; overflow-y: auto; padding: 10px 10px 0; border-bottom: 1px solid var(--border); }
+.inspector:has(#studioPage:not(.hidden), #transcriptPage:not(.hidden)) > .studio-messages:has(.studio-job, .studio-log > *, .studio-message:not(:empty)) { display: block; }
+.studio-messages p { margin: 0 0 8px; }
+.studio-messages > .btn { margin-bottom: 10px; }
+.studio-messages [hidden] { display: none; }
+.studio-message:empty { display: none; }
+.studio-gone { padding: 48px; color: #ececf1; font: 16px system-ui; }
+.studio-part { border-top: 1px solid var(--border); padding: 4px 0; }
+.studio-part > summary { padding: 8px 2px; cursor: pointer; font-weight: 600; }
+.studio-part > :not(summary) { margin-bottom: 10px; }
+.studio form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.studio-field { display: grid; gap: 4px; margin-bottom: 8px; }
+.studio form .studio-field { margin-bottom: 0; }
+.studio-field > span, .studio-hint, .studio-clock { color: #a3a3ad; font-size: 12px; }
+.studio [hidden] { display: none; }
+.studio :is(textarea, select, input:not([type="checkbox"])) { width: 100%; box-sizing: border-box; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; background: #101013; color: inherit; font: inherit; font-size: 13px; }
+.studio ::placeholder { color: #a3a3ad; opacity: 1; }
+.studio textarea { resize: vertical; }
+.studio :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.studio-check { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.studio-direct { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0 8px; }
+.studio-first { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; color: #a3a3ad; font-size: 12px; }
+.studio-first > span { flex: 1; }
+.studio-first img { width: 64px; aspect-ratio: 16 / 9; border-radius: 4px; object-fit: cover; }
+.studio-cast { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.studio-cast li { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto auto; align-items: center; gap: 8px; }
+.studio-cast :is(img, .studio-face) { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 6px; background: #23232b; color: #a3a3ad; object-fit: cover; }
+.studio-cast p { display: -webkit-box; margin: 0; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.studio-cast b { overflow-wrap: anywhere; font-weight: 600; }
+.studio-field + div > .cast-names { margin-bottom: 8px; }
+.studio form .cast-names { margin: 0; }
+.studio-more > summary { padding: 4px 0 8px; color: #a3a3ad; font-size: 12px; cursor: pointer; }
+.studio-more[hidden] { display: none; }
+.studio-row, .studio-modes { display: flex; flex-wrap: wrap; gap: 6px; }
+.studio-row > .btn { max-width: 100%; white-space: normal; text-align: left; }
+.studio-modes button { flex: 1; }
+.studio-modes [aria-pressed="true"] { border-color: var(--accent); }
+.studio p { margin: 0 0 8px; }
+.studio-job { display: flex; align-items: center; gap: 8px; padding: 8px; margin-bottom: 8px; border: 1px solid var(--accent); border-radius: 6px; font-size: 13px; }
+.studio-job > :first-child { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.studio-log { display: grid; gap: 8px; margin-bottom: 2px; font-size: 13px; line-height: 1.45; }
+.studio-message { overflow-wrap: anywhere; }
+.studio-message.bad > p { color: #ff8a80; }
+.studio-message ol { margin: 0; padding-left: 20px; }
+
+/* timeline.js */
+.clip .vol-band { clip-path: inset(-6px 0); } /* its line goes on to the keyframes outside the clip, not over the neighbour */
+.playhead-cap { display: none; } /* the time ruler draws one too */
+
+/* repairs.js */
+.insp-row:has([data-gfont], [data-k="bgRemove"]), #binFilter option[value$="proxy"] { display: none; }
+.bin-row .c-proxy { visibility: hidden; }
+.key-bar { display: flex; flex: none; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 12px; border-bottom: 1px solid var(--border); color: #a3a3ad; font-size: 12px; }
+.key-bar[hidden], .key-bar [hidden] { display: none; }
+.key-bar :is(input, select) { min-width: 0; min-height: 24px; box-sizing: border-box; padding: 2px 6px; border: 1px solid var(--border); border-radius: 6px; background: #101013; color: inherit; font: inherit; }
+.key-bar input { width: 64px; appearance: textfield; }
+.key-bar input::-webkit-inner-spin-button { display: none; }
+.key-bar select { flex: 1 1 100%; order: 1; }
+.key-bar .btn { margin-left: auto; }
+.insp-row .val { cursor: text; }
+.insp-row .val-typed { width: 100%; min-width: 0; box-sizing: border-box; padding: 2px; border: 1px solid var(--accent); border-radius: 4px; background: #101013; color: inherit; font: inherit; }
+.clip .clip-kfs { z-index: 7; }
+.clip .vol-pt { z-index: 8; } /* a quiet point lies where the keyframes are */
+.clip .clip-kf { cursor: ew-resize; }
+.clip .clip-kf::before { content: ""; position: absolute; inset: -4px; }
+.clip .clip-kf[style="left:0%"] { margin-left: 2px; } /* the ends of the clip would cut half of it off */
+.clip .clip-kf[style="left:100%"] { margin-left: -9px; }

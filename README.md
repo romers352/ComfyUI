@@ -73,6 +73,7 @@ Other paths:
 - **[comfy-cli](https://www.comfy.org/cli)** if you prefer a CLI: `pip install comfy-cli && comfy install`.
 - **[Developer Platform](https://www.comfy.org/platform)** if you are deploying a workflow as a production API endpoint rather than running the app yourself.
 - **Manual install**, below, when you need control over your Python and Torch versions.
+- **[Google Colab](custom_nodes/video_studio/README.md)** with Video Studio: describe a video, get it made and edit it on a timeline.
 
 ### Manual install
 
