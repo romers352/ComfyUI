@@ -187,8 +187,8 @@ For one shot of 5 seconds on the free T4 GPU. A video of 10 seconds has two or t
 
 | Choice | Time for a shot | Where the number comes from |
 | --- | --- | --- |
-| Fast | 4 to 10 minutes | our estimate, not tried on a T4 yet |
-| Strong | 8 to 16 minutes | our estimate, not tried on a T4 yet |
+| Fast | more than 10 minutes | the first real run in Colab. The exact time was not written down |
+| Strong | not known yet | nobody has tried it on a T4. We expect it to be slower than *Fast* |
 | Small | up to 31 minutes | [another notebook](https://github.com/Isi-dev/Google-Colab_Notebooks/blob/main/Wan2_1_1_3B_T2V_Free.ipynb) with the same model and size |
 
 ## Limits

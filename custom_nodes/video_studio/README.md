@@ -99,7 +99,7 @@ These come on top when you use them: the model of the Agent and the editor's Ass
 
 *With sound* needs a free Hugging Face account and a token. [How to set it up](docs/GUIDE.md#models)
 
-The graphics memory is an estimate. Only *Small* has been tried in Colab so far. Another notebook needs up to 31 minutes for a shot of 5 seconds with that model. *Fast* and *Strong* should be [much quicker](docs/GUIDE.md#how-long-it-takes).
+The graphics memory is an estimate. *Small* and *Fast* have made videos in Colab, *Strong* has not been tried yet. The first shot with *Fast* took [more than 10 minutes](docs/GUIDE.md#how-long-it-takes) there. Another notebook needs up to 31 minutes for a shot of 5 seconds with *Small*.
 
 ## Limits
 
