@@ -706,8 +706,8 @@ const LAYOUT = "Comfy.UI.TabBarLayout", TABS = "Comfy.Workflow.WorkflowTabsPosit
 
 test("the Colab button is only missing where ComfyUI already runs in Colab", () => {
   const shown = (host) => topBar({ host, settings: { [LAYOUT]: "Legacy" } }).runBar().includes("Colab");
-  for (const name of ["8188-gpu-t4-s-abc.us-central1-0.prod.colab.dev", "abc-8188-colab.googleusercontent.com"]) assert.ok(!shown(name), name);
-  for (const name of ["localhost", "127.0.0.1", "192.168.1.5", "", "colab.dev.example.com", "evilcolab.dev", "mygoogleusercontent.com", "comfy.example.com"]) assert.ok(shown(name), name);
+  for (const name of ["8188-gpu-t4-s-abc.us-central1-0.prod.colab.dev", "abc-8188-colab.googleusercontent.com", "some-four-random-words.trycloudflare.com"]) assert.ok(!shown(name), name);
+  for (const name of ["localhost", "127.0.0.1", "192.168.1.5", "", "colab.dev.example.com", "evilcolab.dev", "mygoogleusercontent.com", "trycloudflare.com.example.com", "comfy.example.com"]) assert.ok(shown(name), name);
 });
 
 test("the buttons move to the bar that is shown, and back", () => {

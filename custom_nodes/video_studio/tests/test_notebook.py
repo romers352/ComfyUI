@@ -20,7 +20,8 @@ def test_notebook_cells_are_valid_python():
     offered = json.loads(cells[0].split("quality = ")[1].split("#@param ")[1].splitlines()[0])
     assert offered == list(recipes.QUALITIES) and f'quality = "{recipes.DEFAULT}"' in cells[0]
     assert list(inspect.signature(client.make_video).parameters) == ["request", "quality", "shape", "seconds", "music", "voice", "subtitles", "beat"]
-    voices = json.loads(cells[1].split("voice = ")[1].split("#@param ")[1].splitlines()[0])
+    assert [cell.split(" {")[0] for cell in cells] == ["#@title 1. Set up", "#@title 2. Open ComfyUI", "#@title 3. Make a video", "#@title 4. Change the video"]
+    voices = json.loads(cells[2].split("voice = ")[1].split("#@param ")[1].splitlines()[0])
     assert voices == ["no voice", *models.PEOPLE]
 
 

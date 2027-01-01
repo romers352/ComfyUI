@@ -23,9 +23,9 @@ Open models only, on your own computer or in Google Colab.
 
 1. [Open the notebook](https://colab.research.google.com/github/romers352/ComfyUI/blob/feat/video-studio/custom_nodes/video_studio/Video_Studio_Colab.ipynb) and choose **Runtime → Change runtime type → T4 GPU**. That one is free.
 2. Run cell 1. It downloads the models (about 29 GB for *Fast* with music), so it takes several minutes in every new session.
-3. Type your idea in cell 2 and run it. The video appears below the cell.
+3. Run cell 2 and press **Open ComfyUI**. It opens in a new tab at its own web address, with the Agent and the editor. Keep the link to yourself: whoever has it can use your session.
 
-With a paid Colab plan, cell 4 opens the full page with the Agent and the editor. [Why not with the free one?](docs/GUIDE.md#google-colab)
+You can also stay in the notebook: type your idea in cell 3 and run it. The video appears below the cell. That is the safer way with free Colab, because [Google does not allow free sessions](docs/GUIDE.md#google-colab) to be used mainly through a web page and may end them.
 
 ### On your own computer
 

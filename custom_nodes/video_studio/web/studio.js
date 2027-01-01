@@ -11,7 +11,7 @@ const opener = el("button", { type: "button", className: "vs-open no-drag", titl
 // For computers without a strong graphics card. The page that Colab itself shows does not need it
 const COLAB = "https://colab.research.google.com/github/romers352/ComfyUI/blob/feat/video-studio/custom_nodes/video_studio/Video_Studio_Colab.ipynb";
 const COLAB_TIP = "Open Video Studio in Google Colab, on a graphics card from Google";
-const colab = /\.(colab\.dev|googleusercontent\.com)$/.test(location.hostname) ? [] : [el("a", { className: "vs-colab no-drag", href: COLAB, target: "_blank", rel: "noopener", title: COLAB_TIP, "aria-label": "Open in Google Colab" }, icon("google"), el("span", {}, "Colab"))];
+const colab = /\.(colab\.dev|googleusercontent\.com|trycloudflare\.com)$/.test(location.hostname) ? [] : [el("a", { className: "vs-colab no-drag", href: COLAB, target: "_blank", rel: "noopener", title: COLAB_TIP, "aria-label": "Open in Google Colab" }, icon("google"), el("span", {}, "Colab"))];
 // The App mode has a bar of its own, after the one of the graph, which stays in the page but is hidden
 const beside = () => { const bar = [...document.querySelectorAll('[data-testid="integrated-tab-bar-actions"]')].at(-1); if (bar && opener.parentNode !== bar) bar.prepend(...colab, opener); };
 const tabsAtTheTop = ({ setting }) => setting.get("Comfy.UI.TabBarLayout") !== "Legacy" && setting.get("Comfy.Workflow.WorkflowTabsPosition") !== "Sidebar";

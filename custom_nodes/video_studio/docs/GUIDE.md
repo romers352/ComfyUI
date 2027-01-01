@@ -13,10 +13,21 @@ Everything in detail. The [README](../README.md) is the short version.
 
 [Open the notebook](https://colab.research.google.com/github/romers352/ComfyUI/blob/feat/video-studio/custom_nodes/video_studio/Video_Studio_Colab.ipynb), or press **Colab** at the top right of ComfyUI, left of **Agent**. The button is not there when ComfyUI already runs in Colab.
 
-- **Free Colab**: run cells 1 to 3. You type the request in a cell and the video appears below it, with music, voice and subtitles if you want.
-- **Paid Colab**: cell 4 opens the full page with the Agent and the timeline editor.
+1. **Set up** downloads ComfyUI and the models and starts it.
+2. **Open ComfyUI** gives you a link to the full page, with the Agent and the editor. The cell keeps running and shows what ComfyUI does.
+3. **Make a video** does it without ComfyUI's page: you type the request in the cell and the video appears below it.
+4. **Change the video** changes that one by asking.
 
-[Google's rules](https://research.google.com/colaboratory/faq.html) let it end free sessions that make content through a web page. That is why the free way stays inside the notebook.
+**Free Colab:** [Google does not allow](https://research.google.com/colaboratory/faq.html) free sessions to be used mainly through a web page and may end them without a warning. Cells 3 and 4 stay inside the notebook, which is the safer way. The other way is a paid plan. Every free session also ends by itself after some hours, so download the videos you like or switch on *save_to_google_drive* in cell 1.
+
+### Its own web address
+
+Cell 2 asks Cloudflare for an address such as `https://some-random-words.trycloudflare.com`. It needs no account and works on every device.
+
+- The link ends with a key. Without the key the address shows nothing. **Whoever has the whole link can use your session, see its files and delete them**, so don't post it anywhere. It is also in the output of the cell, so don't share a copy of the notebook while the cell runs. With *save_to_google_drive* its files include the videos of earlier sessions in the folder *Video Studio* of your Drive.
+- The address is new every time and closes when you stop the cell. The videos stay until the session ends.
+- All that you send and see goes through Cloudflare's servers.
+- It is a free service without a guarantee. If it does not answer, run the cell again or choose *a new tab, through Google*. That way does not work in browsers that block cookies from other sites.
 
 ## The Agent
 
