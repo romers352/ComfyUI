@@ -937,7 +937,7 @@
       changeCast(found, gone);
     }, complain);
   }
-  const cast = part("Cast", false, el("p", { className: "studio-hint" }, "People, places and things that look the same in every shot. Write @ and the name where they appear. The models Standard and With sound also use the pictures: they start a shot from a drawing of them."), castList, castAdd, castForm);
+  const cast = part("Cast", false, el("p", { className: "studio-hint" }, "People, places and things that look the same in every shot. Write @ and the name where they appear. The models Fast, Standard and With sound also use the pictures: they start a shot from a drawing of them."), castList, castAdd, castForm);
   let castOf = { change() {}, find() {}, async refresh() {} }, ours = ""; // the member that this tab itself has just changed. The same answer can bring what another tab did to another one
   function changeCast(found, name) {
     ours = name;

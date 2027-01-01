@@ -18,7 +18,7 @@ def test_notebook_cells_are_valid_python():
     for cell in cells:
         compile(cell, "cell", "exec")
     offered = json.loads(cells[0].split("quality = ")[1].split("#@param ")[1].splitlines()[0])
-    assert offered == list(recipes.QUALITIES)
+    assert offered == list(recipes.QUALITIES) and f'quality = "{recipes.DEFAULT}"' in cells[0]
     assert list(inspect.signature(client.make_video).parameters) == ["request", "quality", "shape", "seconds", "music", "voice", "subtitles", "beat"]
     voices = json.loads(cells[1].split("voice = ")[1].split("#@param ")[1].splitlines()[0])
     assert voices == ["no voice", *models.PEOPLE]

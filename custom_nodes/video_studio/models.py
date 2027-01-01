@@ -9,9 +9,15 @@ CACHE = "video_studio"
 WAN21 = "Comfy-Org/Wan_2.1_ComfyUI_repackaged"
 WAN22 = "Comfy-Org/Wan_2.2_ComfyUI_Repackaged"
 LTX = "Lightricks/LTX-2.5"
+WAN22_W4A8 = "PotatoForge/Wan2.2-T2V-A14B-W4A8"
 
 UMT5 = ("text_encoders", WAN21, "split_files/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors")
 WAN21_VAE = ("vae", WAN21, "split_files/vae/wan_2.1_vae.safetensors")
+WAN22_VAE = ("vae", WAN22, "split_files/vae/wan2.2_vae.safetensors")
+WAN22_14B_END = [  # for four steps instead of 20
+    ("loras", WAN22, "split_files/loras/wan2.2_t2v_lightx2v_4steps_lora_v1.1_high_noise.safetensors"),
+    ("loras", WAN22, "split_files/loras/wan2.2_t2v_lightx2v_4steps_lora_v1.1_low_noise.safetensors"), UMT5, WAN21_VAE,
+]
 BRAIN_SMALL = ("text_encoders", "Comfy-Org/gemma-4", "text_encoders/gemma4_e2b_it_int8_convrot.safetensors")
 BRAIN_LARGE = ("text_encoders", "Comfy-Org/gemma-4", "text_encoders/gemma4_e4b_it_int8_convrot.safetensors")
 MUSIC = ("checkpoints", "Comfy-Org/ACE-Step-1.5", "checkpoints/ace_step_1.5_turbo_aio.safetensors")
@@ -22,18 +28,21 @@ CAST = [  # FLUX.2 [klein] 4B, all Apache-2.0
 ]
 
 QUALITY_FILES = {
+    "fast": [  # half the size of "standard": free Colab has only 12.7 GB memory
+        ("diffusion_models", "Kijai/WanVideo_comfy_fp8_scaled", "TI2V/Wan2_2-TI2V-5B_fp8_e4m3fn_scaled_KJ.safetensors"), UMT5, WAN22_VAE,
+        ("loras", "Kijai/WanVideo_comfy", "FastWan/Wan2_2_5B_FastWanFullAttn_lora_rank_128_bf16.safetensors"),
+    ],
+    "strong": [  # the same model as "best" with smaller numbers, so that it can fit in 15 GB
+        ("diffusion_models", WAN22_W4A8, "wan2.2_t2v_high_noise_14B_w4a8.safetensors"),
+        ("diffusion_models", WAN22_W4A8, "wan2.2_t2v_low_noise_14B_w4a8.safetensors"), *WAN22_14B_END,
+    ],
     "small": [
         ("diffusion_models", WAN21, "split_files/diffusion_models/wan2.1_t2v_1.3B_fp16.safetensors"), UMT5, WAN21_VAE,
     ],
-    "standard": [
-        ("diffusion_models", WAN22, "split_files/diffusion_models/wan2.2_ti2v_5B_fp16.safetensors"), UMT5,
-        ("vae", WAN22, "split_files/vae/wan2.2_vae.safetensors"),
-    ],
+    "standard": [("diffusion_models", WAN22, "split_files/diffusion_models/wan2.2_ti2v_5B_fp16.safetensors"), UMT5, WAN22_VAE],
     "best": [
         ("diffusion_models", WAN22, "split_files/diffusion_models/wan2.2_t2v_high_noise_14B_fp8_scaled.safetensors"),
-        ("diffusion_models", WAN22, "split_files/diffusion_models/wan2.2_t2v_low_noise_14B_fp8_scaled.safetensors"),
-        ("loras", WAN22, "split_files/loras/wan2.2_t2v_lightx2v_4steps_lora_v1.1_high_noise.safetensors"),
-        ("loras", WAN22, "split_files/loras/wan2.2_t2v_lightx2v_4steps_lora_v1.1_low_noise.safetensors"), UMT5, WAN21_VAE,
+        ("diffusion_models", WAN22, "split_files/diffusion_models/wan2.2_t2v_low_noise_14B_fp8_scaled.safetensors"), *WAN22_14B_END,
     ],
     "sound": [
         ("diffusion_models", LTX, "diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors"),
@@ -44,6 +53,7 @@ QUALITY_FILES = {
     ],
 }
 
+FREE_COLAB = ("fast", "strong", "small")  # chosen for 15 GB graphics memory and 12.7 GB memory
 
 VOICE = "gradium/phonon-31m-en"
 VOICE_CODEC = "gradium/phonon-mimi"
@@ -82,7 +92,9 @@ TOOL_FILES = {
 
 GB = {  # of the large files; the others are small
     "wan2.1_t2v_1.3B_fp16.safetensors": 2.84, "umt5_xxl_fp8_e4m3fn_scaled.safetensors": 6.74, "wan_2.1_vae.safetensors": 0.25,
-    "wan2.2_ti2v_5B_fp16.safetensors": 10, "wan2.2_vae.safetensors": 1.41,
+    "wan2.2_ti2v_5B_fp16.safetensors": 10, "wan2.2_vae.safetensors": 1.41, "Wan2_2-TI2V-5B_fp8_e4m3fn_scaled_KJ.safetensors": 5.28,
+    "Wan2_2_5B_FastWanFullAttn_lora_rank_128_bf16.safetensors": 0.66,
+    "wan2.2_t2v_high_noise_14B_w4a8.safetensors": 8.39, "wan2.2_t2v_low_noise_14B_w4a8.safetensors": 8.39,
     "wan2.2_t2v_high_noise_14B_fp8_scaled.safetensors": 14.29, "wan2.2_t2v_low_noise_14B_fp8_scaled.safetensors": 14.29,
     "wan2.2_t2v_lightx2v_4steps_lora_v1.1_high_noise.safetensors": 1.23, "wan2.2_t2v_lightx2v_4steps_lora_v1.1_low_noise.safetensors": 1.23,
     "ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors": 21.5, "gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors": 15.37,
@@ -100,7 +112,7 @@ def files_for(what, music=True):
         return [BRAIN_LARGE]  # either one will do
     if what in TOOL_FILES:
         return TOOL_FILES[what]
-    brain = BRAIN_SMALL if what == "small" else BRAIN_LARGE
+    brain = BRAIN_SMALL if what in FREE_COLAB and not installed(BRAIN_LARGE[0], BRAIN_LARGE[2]) else BRAIN_LARGE
     return [*QUALITY_FILES[what], brain, *([MUSIC] if music else [])]
 
 
@@ -157,7 +169,7 @@ def download(what, music=True, on_file=lambda name, index, count: None):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Download the models for one Video Studio quality")
-    parser.add_argument("--quality", choices=list(QUALITY_FILES), default="small")
+    parser.add_argument("--quality", choices=list(QUALITY_FILES), default="fast")
     parser.add_argument("--no-music", action="store_true")
     parser.add_argument("--tools", nargs="*", choices=list(TOOL_FILES), default=[], help="extra models for the editor")
     options = parser.parse_args()

@@ -114,7 +114,7 @@ def run(prompt, text="Making the video"):
     return os.path.join(output_folder, video["subfolder"], video["filename"]), json.loads(output["video_studio"][0])
 
 
-def make_video(request, quality="small", shape="landscape", seconds=10, music=True, voice=None, subtitles=True, beat=True):
+def make_video(request, quality="fast", shape="landscape", seconds=10, music=True, voice=None, subtitles=True, beat=True):
     wanted = {"request": request, "quality": quality, "shape": shape, "seconds": seconds, "music": music, "voice": voice, "subtitles": subtitles, "beat": beat}
     made = job("create", wanted, "The assistant is planning")
     say("\n".join([made["plan"]["title"], *(f"  {i}. {shot['prompt']}" for i, shot in enumerate(made["plan"]["shots"], 1)), *made["notes"]]))

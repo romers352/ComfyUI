@@ -201,6 +201,9 @@ def test_either_size_of_the_model_will_do(monkeypatch):
     assert [file["installed"] for file in models.status("assistant")] == [True]
     monkeypatch.setattr(models, "installed", lambda folder, path, repo=None: False)
     assert [file["name"] for file in models.status("assistant")] == ["gemma4_e2b_it_int8_convrot.safetensors"]
+    assert models.BRAIN_SMALL in models.missing("fast") and models.BRAIN_LARGE in models.missing("standard")
+    monkeypatch.setattr(models, "installed", lambda folder, path, repo=None: path == models.BRAIN_LARGE[2])
+    assert not {models.BRAIN_SMALL, models.BRAIN_LARGE} & {*models.missing("fast"), *models.missing("standard")}, "nobody needs both"
 
 
 def test_every_listed_node_keeps_its_description_short(agent):

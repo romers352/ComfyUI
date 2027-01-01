@@ -404,7 +404,7 @@ async def reverse(data):
 async def task(data):
     """The workflow for one AI job."""
     kind = _one_of(data, "kind", ("shot", "picture", "music", "voice", "subtitles", *director.TOOLS), None)
-    quality = _one_of(data, "quality", recipes.QUALITIES, "small")
+    quality = _one_of(data, "quality", recipes.QUALITIES, recipes.DEFAULT)
     size = _one_of(data, "size", models.WHISPER, "small")
     picture = project.start_picture(data["picture"]) if kind == "shot" and data.get("picture") else None
     choices = wishes(data.get("direct")) if kind in ("shot", "picture") else {}

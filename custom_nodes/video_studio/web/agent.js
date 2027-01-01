@@ -530,7 +530,7 @@ export class Agent {
     const pick = (options, value) => el("select", { onchange: () => this.chosen() }, ...options.map(([key, label]) => el("option", { value: key, selected: key === value }, label)));
     const tick = (value) => el("input", { type: "checkbox", checked: value ?? true, onchange: () => this.chosen() });
     this.qualities = config.qualities;
-    this.quality = pick(Object.entries(config.qualities).map(([key, { label }]) => [key, label]), saved.quality || "small");
+    this.quality = pick(Object.entries(config.qualities).map(([key, { label }]) => [key, label]), saved.quality);
     this.shape = pick(config.shapes.map((shape) => [shape, SHAPES[shape]]), saved.shape);
     this.seconds = el("input", { type: "number", min: 1, max: config.max_seconds, step: 1, value: saved.seconds || 10, onchange: () => this.chosen() });
     this.music = tick(saved.music);

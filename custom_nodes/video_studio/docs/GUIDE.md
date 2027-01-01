@@ -39,10 +39,10 @@ Switch on **Video** below the text to get a whole video from an idea, with sever
 With **Ask first** you see the shots before anything is made:
 
 - Change the words, the order, what the voice says or the text on screen. Add or remove shots. *Text* adds text on screen to a shot.
-- *Draw the shots* makes a picture of each one with the same video model, which takes much less time than the shot. With *Standard* and *With sound* the shot then starts from its picture. With the others the picture only shows how your words look.
+- *Draw the shots* makes a picture of each one with the same video model, which takes much less time than the shot. With *Fast*, *Standard* and *With sound* the shot then starts from its picture. With the others the picture only shows how your words look.
 - Press *Make the video*.
 
-Attach a picture and the first shot starts from it (with the models *Standard* and *With sound*). Under the other options you choose the camera, lens, light and film look, or leave them on *Auto*.
+Attach a picture and the first shot starts from it (with the models *Fast*, *Standard* and *With sound*). Under the other options you choose the camera, lens, light and film look, or leave them on *Auto*.
 
 ### Settings of the Agent
 
@@ -116,7 +116,7 @@ Ctrl+Z also takes back a new, removed, silent, hidden or locked track. Press `?`
 
 - **Assistant**: *Change it* ("remove shot 2, make everything warmer"), *Edit for me* (order, transitions, look, music, cuts on the beat for the shots you have), *New video* (all of it from one request). *Show me the shots first* lets you change them before they are made. Planned shots stay under *New video* until their video is made or you press *Discard*, also when you close the browser or plan another video. A shot without a description is not made. Ctrl+Z takes a change back.
 - **Cast**: people, places and things that should look the same in every shot. [More below](#the-cast).
-- **AI shot**: make a new shot in a gap, or redo the selected one. Choose its camera, lens, light and film look, and the picture it starts from (with *Standard* and *With sound*). *AI: continue this shot* in the right-click menu of a clip, or the button *Continue the selected shot*, starts from its last picture. These choices are words for the model: it follows them often, not always.
+- **AI shot**: make a new shot in a gap, or redo the selected one. Choose its camera, lens, light and film look, and the picture it starts from (with *Fast*, *Standard* and *With sound*). *AI: continue this shot* in the right-click menu of a clip, or the button *Continue the selected shot*, starts from its last picture. These choices are words for the model: it follows them often, not always.
 - **Improve the selected clip**: sharper and twice as large, smoother motion, or background removed.
 - **Voice-over** (English), **Subtitles** (45 languages), **Music and beat**. The voice-over needs the package transformers 5.21 or later in the Python that runs ComfyUI: `pip install -U transformers`, or in the portable version for Windows `python_embeded\python.exe -m pip install -U transformers`.
 
@@ -139,8 +139,8 @@ Every shot is made alone, so without help a person looks different in each one. 
 For a shot that names `@Mia`:
 
 - Every video model reads behind your words how she looks.
-- *Standard* and *With sound* can start from a picture. If Mia has one, FLUX.2 klein first draws how the shot begins, with her in it, and the shot starts from that. It looks at the pictures of the first four names. The others count with their words. *Draw* shows this picture before the video is made. A start picture that you choose yourself is never replaced.
-- *Small* and *Best* cannot start from a picture, so they only use the words.
+- *Fast*, *Standard* and *With sound* can start from a picture. If Mia has one, FLUX.2 klein first draws how the shot begins, with her in it, and the shot starts from that. It looks at the pictures of the first four names. The others count with their words. *Draw* shows this picture before the video is made. A start picture that you choose yourself is never replaced.
+- *Strong*, *Small* and *Best* cannot start from a picture, so they only use the words.
 
 The cast is kept in `output/video_studio/cast.json`, for all your edits and for the Agent. When you change a look, *Redo the selected shot* and *Draw the shots* use the new one. A name cannot be changed later, because the shots know it.
 
@@ -150,7 +150,9 @@ Use pictures of real people only if they agree.
 
 | Choice | Model | Graphics memory | Download | License |
 | --- | --- | --- | --- | --- |
-| Small | Wan 2.1 1.3B, 480p | fits 15 GB (free Colab) | about 10 GB | Apache-2.0 |
+| Fast | Wan 2.2 5B with FastWan, 3 steps, 720p | 15 GB (free Colab) | about 14 GB | Apache-2.0, see below |
+| Strong | Wan 2.2 14B with 4-bit weights, 4 steps, 480p | 15 GB (free Colab) | about 26 GB | Apache-2.0 |
+| Small | Wan 2.1 1.3B, 30 steps, 480p | 15 GB (free Colab) | about 10 GB | Apache-2.0 |
 | Standard | Wan 2.2 5B, 720p | 16 GB and up | about 18 GB | Apache-2.0 |
 | Best | Wan 2.2 14B, 4 steps, 720p | 24 GB and up | about 38 GB | Apache-2.0 |
 | With sound | LTX-2.5, 720p | 24 GB and up | about 40 GB | [LTX-2.x community license](https://huggingface.co/Lightricks/LTX-2.5) |
@@ -162,13 +164,27 @@ These come on top:
 - Pictures of the cast: [FLUX.2 klein 4B](https://huggingface.co/black-forest-labs/FLUX.2-klein-4B) (Apache-2.0), 12.5 GB with its text encoder. It is only downloaded if you ask for it.
 - The tools of the editor ask before they download theirs, from 20 MB to 1.6 GB.
 
+**Which one for free Colab?** Start with *Fast*: it has the most pixels, the smoothest motion (24 pictures per second) and the shortest wait, and it can start from a picture. If people or their movements look wrong, try *Strong*: its model is almost three times as large. Its 4-bit files come from [PotatoForge](https://huggingface.co/PotatoForge/Wan2.2-T2V-A14B-W4A8), who has not compared their quality with the original, and we found no test of them on a T4. If ComfyUI stops with either of them, use *Small*.
+
+**FastWan** is what lets *Fast* finish in 3 steps. Its [makers](https://huggingface.co/FastVideo/FastWan2.2-TI2V-5B-FullAttn-Diffusers) give it the Apache-2.0 license. The converted file comes from [Kijai](https://huggingface.co/Kijai/WanVideo_comfy), whose page names no license.
+
 **LTX-2.5** needs a Hugging Face account: accept its license on the model page and start ComfyUI with your token in the `HF_TOKEN` environment variable. In Colab, add `HF_TOKEN` under Secrets. Read the license before you earn money with its videos: commercial use is free only for companies with less than 10 million US dollars of yearly revenue.
+
+### How long it takes
+
+For one shot of 5 seconds on the free T4 GPU. A video of 10 seconds has two or three shots. Music, voice and the first loading of the models come on top.
+
+| Choice | Time for a shot | Where the number comes from |
+| --- | --- | --- |
+| Fast | 4 to 10 minutes | our estimate, not tried on a T4 yet |
+| Strong | 8 to 16 minutes | our estimate, not tried on a T4 yet |
+| Small | up to 31 minutes | [another notebook](https://github.com/Isi-dev/Google-Colab_Notebooks/blob/main/Wan2_1_1_3B_T2V_Free.ipynb) with the same model and size |
 
 ## Limits
 
 - The Agent reads the workflow, your words and the pictures you attach. It does not see videos or results and does not search the web. Small models make mistakes, so look at a change before you run it.
 - Videos made from a request are at most 2 minutes. Each AI shot is at most 5 seconds.
-- Small, Standard and Best make silent clips. Music and voice are added on the timeline.
+- Only *With sound* makes clips with sound, the others are silent. Music and voice are added on the timeline.
 - The editor is made for Chrome and Edge (FableCut asks for a Chromium browser) and a window at least 700 pixels wide. Narrower ones show one panel at a time.
 - HDR clips, as many phones record them, come out in normal (SDR) colors.
 - Export runs in the browser page. Keep the page open until it is finished. The disk needs at least 200 MB of free space.

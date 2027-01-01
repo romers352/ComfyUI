@@ -9,9 +9,17 @@ from .plan import plan_timeline
 # The negative prompt the Wan models were made with, from ComfyUI's Wan 2.2 template
 WAN_NEGATIVE = "色调艳丽，过曝，静态，细节模糊不清，字幕，风格，作品，画作，画面，静止，整体发灰，最差质量，低质量，JPEG压缩残留，丑陋的，残缺的，多余的手指，画得不好的手部，画得不好的脸部，畸形的，毁容的，形态畸形的肢体，手指融合，静止不动的画面，杂乱的背景，三条腿，背景人很多，倒着走，裸露，NSFW"
 
-QUALITIES = {
+QUALITIES = {  # the first one is what a new user gets
+    "fast": {
+        "label": "Fast: Wan 2.2 5B, 720p", "about": "Should fit free Colab (T4, 15 GB). Silent clips. Can start from a picture.", "picture": True,
+        "fps": 24, "step": 4, "longest": 5, "sizes": {"landscape": (1280, 704), "portrait": (704, 1280), "square": (960, 960)},
+    },
+    "strong": {
+        "label": "Strong: Wan 2.2 14B, 480p", "about": "A larger model than Fast, but slower. Should fit free Colab (T4, 15 GB). Silent clips.",
+        "fps": 16, "step": 4, "longest": 5, "sizes": {"landscape": (832, 480), "portrait": (480, 832), "square": (624, 624)},
+    },
     "small": {
-        "label": "Small: Wan 2.1 1.3B, 480p", "about": "Fits free Colab (T4, 15 GB). Silent clips.",
+        "label": "Small: Wan 2.1 1.3B, 480p", "about": "The smallest download, but the plainest picture and slow. Silent clips.",
         "fps": 16, "step": 4, "longest": 5, "sizes": {"landscape": (832, 480), "portrait": (480, 832), "square": (624, 624)},
     },
     "standard": {
@@ -27,6 +35,8 @@ QUALITIES = {
         "fps": 24, "step": 8, "still": 8, "longest": 5, "sizes": {"landscape": (1280, 704), "portrait": (704, 1280), "square": (960, 960)},
     },
 }
+
+DEFAULT = next(iter(QUALITIES))
 
 
 class Workflow:
@@ -55,8 +65,10 @@ def _wan_parts(flow, encoder, vae):
     return clip, vae, negative
 
 
-def _finish(flow, samples, vae, fps, n):
-    images = flow.add("VAEDecode", f"Shot {n} frames", samples=(samples, 0), vae=(vae, 0))
+def _finish(flow, samples, vae, fps, n, tiled=False):
+    # In tiles it needs less graphics memory. Each tile has all frames of a shot, because a cut in time can show as a flash.
+    decode, more = ("VAEDecodeTiled", {"tile_size": 768, "overlap": 64, "temporal_size": 128, "temporal_overlap": 8}) if tiled else ("VAEDecode", {})
+    images = flow.add(decode, f"Shot {n} frames", samples=(samples, 0), vae=(vae, 0), **more)
     return flow.add("CreateVideo", f"Shot {n} video", images=(images, 0), fps=fps)
 
 
@@ -87,8 +99,27 @@ def _standard(flow, size, frames, fps):
     return _single_wan(flow, "standard", size, frames, fps, 20, 5.0)
 
 
-def _best(flow, size, frames, fps):
-    high, low, high_lora, low_lora, encoder, vae_name = _names("best")
+def _fast(flow, size, frames, fps):
+    unet, encoder, vae_name, lora = _names("fast")
+    model = flow.add("UNETLoader", "Load video model", unet_name=unet, weight_dtype="default")
+    model = flow.add("LoraLoaderModelOnly", "3-step", model=(model, 0), lora_name=lora, strength_model=1.0)
+    clip = flow.add("CLIPLoader", "Load text encoder", clip_name=encoder, type="wan", device="default")
+    vae = flow.add("VAELoader", "Load VAE", vae_name=vae_name)
+    sampler = flow.add("KSamplerSelect", "Sampler", sampler_name="lcm")
+    steps = flow.add("ManualSigmas", "Steps", sigmas="1.0, 0.757, 0.522, 0.0")  # the three steps FastWan was trained for: others look worse
+
+    def shot(n, prompt, seed, picture=None):
+        positive = flow.add("CLIPTextEncode", f"Shot {n} prompt", clip=(clip, 0), text=prompt)
+        latent = flow.add("Wan22ImageToVideoLatent", f"Shot {n} size", vae=(vae, 0), width=size[0], height=size[1], length=frames, batch_size=1, **({"start_image": (picture, 0)} if picture else {}))
+        guider = flow.add("BasicGuider", f"Shot {n} guide", model=(model, 0), conditioning=(positive, 0))
+        noise = flow.add("RandomNoise", f"Shot {n} seed", noise_seed=seed)
+        samples = flow.add("SamplerCustomAdvanced", f"Shot {n} generate", noise=(noise, 0), guider=(guider, 0), sampler=(sampler, 0), sigmas=(steps, 0), latent_image=(latent, 0))
+        return _finish(flow, samples, vae, fps, n, tiled=True)
+    return shot
+
+
+def _wan_14b(flow, quality, size, frames, fps):
+    high, low, high_lora, low_lora, encoder, vae_name = _names(quality)
     stages = []
     for title, unet, lora in (("motion", high, high_lora), ("detail", low, low_lora)):
         model = flow.add("UNETLoader", f"Load {title} model", unet_name=unet, weight_dtype="default")
@@ -105,6 +136,14 @@ def _best(flow, size, frames, fps):
                                start_at_step=start, end_at_step=end, return_with_leftover_noise="enable" if start == 0 else "disable")
         return _finish(flow, samples, vae, fps, n)
     return shot
+
+
+def _best(flow, size, frames, fps):
+    return _wan_14b(flow, "best", size, frames, fps)
+
+
+def _strong(flow, size, frames, fps):
+    return _wan_14b(flow, "strong", size, frames, fps)
 
 
 def _sound(flow, size, frames, fps):
@@ -158,7 +197,7 @@ def _music(flow, tags, seconds, seed):
     return flow.add("VAEDecodeAudio", "Music", samples=(samples, 0), vae=(loader, 2))
 
 
-BUILDERS = {"small": _small, "standard": _standard, "best": _best, "sound": _sound}
+BUILDERS = {"fast": _fast, "strong": _strong, "small": _small, "standard": _standard, "best": _best, "sound": _sound}
 
 
 def _shots(flow, quality, size, seconds):

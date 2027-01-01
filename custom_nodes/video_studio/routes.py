@@ -84,10 +84,13 @@ async def job(request):
 
 @routes.get("/video_studio/config")
 async def config(request):
+    def absent(quality):
+        return not all(models.installed(folder, path, repo) for folder, repo, path in models.QUALITY_FILES[quality[0]])
     return web.json_response({
         "looks": tl.LOOKS, "animations": tl.ANIMATIONS, "transitions": tl.TRANSITIONS, "color": tl.COLOR,
-        "qualities": {key: {"label": recipe["label"], "about": recipe["about"], "longest": recipe["longest"], "picture": recipe.get("picture", False), "sizes": recipe["sizes"]} for key, recipe in recipes.QUALITIES.items()},
-        "shapes": list(recipes.QUALITIES["small"]["sizes"]), "max_seconds": plan.MAX_TOTAL, "voices": list(models.PEOPLE),
+        "qualities": {key: {"label": recipe["label"], "about": recipe["about"], "longest": recipe["longest"], "picture": recipe.get("picture", False), "sizes": recipe["sizes"]}
+                      for key, recipe in sorted(recipes.QUALITIES.items(), key=absent)},  # the installed ones first: the pages choose the first one
+        "shapes": list(recipes.QUALITIES[recipes.DEFAULT]["sizes"]), "max_seconds": plan.MAX_TOTAL, "voices": list(models.PEOPLE),
         "director": {key: {"label": label, "names": list(names)} for key, (label, names) in plan.DIRECTOR.items()},
     })
 
@@ -97,7 +100,7 @@ def _wanted(data):
     tools = data.get("tools", [])
     if not isinstance(tools, list) or any(not isinstance(tool, str) or tool not in models.TOOL_FILES for tool in tools):
         raise ValueError(f"tools can be: {', '.join(models.TOOL_FILES)}")
-    return [*([_one_of(data, "quality", recipes.QUALITIES, "small")] if "quality" in data or not tools else []), *tools]
+    return [*([_one_of(data, "quality", recipes.QUALITIES, recipes.DEFAULT)] if "quality" in data or not tools else []), *tools]
 
 
 @post("models")
@@ -135,7 +138,7 @@ async def start_download(data):
 
 def _video(data):
     """What the user has chosen for a video: (quality, shape, music, voice, choices of the director)."""
-    quality = _one_of(data, "quality", recipes.QUALITIES, "small")
+    quality = _one_of(data, "quality", recipes.QUALITIES, recipes.DEFAULT)
     shape = _one_of(data, "shape", recipes.QUALITIES[quality]["sizes"], "landscape")
     music = data.get("music", True) is not False
     voice, choices = _one_of(data, "voice", models.PEOPLE, None) if data.get("voice") else None, plan.wishes(data.get("direct"))

@@ -22,7 +22,7 @@ Open models only, on your own computer or in Google Colab.
 ### In Google Colab
 
 1. [Open the notebook](https://colab.research.google.com/github/romers352/ComfyUI/blob/feat/video-studio/custom_nodes/video_studio/Video_Studio_Colab.ipynb) and choose **Runtime → Change runtime type → T4 GPU**. That one is free.
-2. Run cell 1. It downloads the models (about 25 GB for *Small*), so it takes several minutes in every new session.
+2. Run cell 1. It downloads the models (about 29 GB for *Fast* with music), so it takes several minutes in every new session.
 3. Type your idea in cell 2 and run it. The video appears below the cell.
 
 With a paid Colab plan, cell 4 opens the full page with the Agent and the editor. [Why not with the free one?](docs/GUIDE.md#google-colab)
@@ -40,7 +40,7 @@ Look at the [models](#models) first. Without a strong graphics card, use Colab.
    ```
 
 2. Switch the new Python environment on. Windows: `.venv\Scripts\activate`. macOS and Linux: `source .venv/bin/activate`. To start ComfyUI again another day, do this in the folder `ComfyUI` and then only `python main.py`.
-3. Install PyTorch with the command for your graphics card: [NVIDIA](../../docs/installation.md#nvidia), [AMD on Windows](../../docs/installation.md#amd-gpus-windows-rocm-100), [AMD on Linux](../../docs/installation.md#amd-gpus-linux) or [Intel](../../docs/installation.md#intel-gpus-windows-and-linux). You need only that command from there. On a Mac it is `pip install --pre torch torchvision torchaudio --extra-index-url https://download.pytorch.org/whl/nightly/cpu`.
+3. Install PyTorch with the command for your graphics card: [NVIDIA](../../docs/installation.md#nvidia), [AMD on Windows](../../docs/installation.md#amd-gpus-windows-rocm-100), [AMD on Linux](../../docs/installation.md#amd-gpus-linux) or [Intel](../../docs/installation.md#intel-gpus-windows-and-linux). You need only that command from there. On a Mac it is `pip install --pre torch torchvision torchaudio --extra-index-url https://download.pytorch.org/whl/nightly/cpu`, and later choose the model *Small* or *Standard*: *Fast* can stop while it loads there ([open problem of ComfyUI](https://github.com/Comfy-Org/ComfyUI/pull/18070)).
 4. Install the rest and start:
 
    ```bash
@@ -68,7 +68,7 @@ Write one sentence. The Agent plans the shots, you change what you don't like, a
 
 ### Keep your characters
 
-Save a person, a place or a thing once, with a few words and a picture. Then write `@Robo` in any shot, and the video model is told each time how Robo looks. *Standard* and *With sound* also start the shot from a drawing made with your picture.
+Save a person, a place or a thing once, with a few words and a picture. Then write `@Robo` in any shot, and the video model is told each time how Robo looks. *Fast*, *Standard* and *With sound* also start the shot from a drawing made with your picture.
 
 <img src="docs/cast.webp" width="100%" alt="The AI page of the editor with the cast: Robo and The dome, each with a picture and a description">
 
@@ -88,7 +88,9 @@ You choose one. The first time you need it, you are asked to download it.
 
 | Choice | Model | Graphics memory | Download | License |
 | --- | --- | --- | --- | --- |
-| **Small** | Wan 2.1 1.3B, 480p | fits 15 GB (free Colab) | about 10 GB | Apache-2.0 |
+| **Fast** (start here) | Wan 2.2 5B with FastWan, 720p | 15 GB (free Colab) | about 14 GB | [Apache-2.0](docs/GUIDE.md#models) |
+| **Strong** | Wan 2.2 14B made smaller, 480p | 15 GB (free Colab) | about 26 GB | Apache-2.0 |
+| **Small** | Wan 2.1 1.3B, 480p | 15 GB (free Colab) | about 10 GB | Apache-2.0 |
 | **Standard** | Wan 2.2 5B, 720p | 16 GB and up | about 18 GB | Apache-2.0 |
 | **Best** | Wan 2.2 14B, 720p | 24 GB and up | about 38 GB | Apache-2.0 |
 | **With sound** | LTX-2.5, 720p | 24 GB and up | about 40 GB | [its own](docs/GUIDE.md#models) |
@@ -97,7 +99,7 @@ These come on top when you use them: the model of the Agent and the editor's Ass
 
 *With sound* needs a free Hugging Face account and a token. [How to set it up](docs/GUIDE.md#models)
 
-The graphics memory is an estimate. Nobody has measured it with Video Studio yet, on any card.
+The graphics memory is an estimate. Only *Small* has been tried in Colab so far. Another notebook needs up to 31 minutes for a shot of 5 seconds with that model. *Fast* and *Strong* should be [much quicker](docs/GUIDE.md#how-long-it-takes).
 
 ## Limits
 

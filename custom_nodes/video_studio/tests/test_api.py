@@ -286,7 +286,7 @@ def test_a_shot_takes_the_choices_of_the_director_and_a_start_picture(api, tmp_p
     picture(tmp_path / "input/my é.png")
     config = api("GET", "config").data
     assert set(config["director"]) == {"camera", "lens", "light", "film"} and all(kind["label"] and len(kind["names"]) > 4 for kind in config["director"].values())
-    assert [key for key, quality in config["qualities"].items() if quality["picture"]] == ["standard", "sound"]
+    assert [key for key, quality in config["qualities"].items() if quality["picture"]] == ["fast", "standard", "sound"]
 
     def prompts(**more):
         return [node["inputs"]["text"] for node in api("POST", "task", SHOT | more).data["workflow"].values() if node["class_type"] == "CLIPTextEncode"]
@@ -300,6 +300,16 @@ def test_a_shot_takes_the_choices_of_the_director_and_a_start_picture(api, tmp_p
     assert next(text for text in prompts(text=said, direct={"camera": "push in", "film": "35mm film"}) if text.startswith("A robot walks")) == said
     still = next(text for text in prompts(text=said, direct={"camera": "still"}) if text.startswith("A robot walks"))
     assert "does not move" in still and "pushes in" not in still and "35mm film" in still
+
+
+@pytest.mark.parametrize("there, first", [((), "fast"), (("strong",), "strong"), (("small",), "small"), (("standard", "strong"), "strong"), (("best", "fast"), "fast")])
+def test_the_page_starts_with_a_model_that_is_there(api, monkeypatch, there, first):
+    """In Colab only one is downloaded, and every new address forgets the last choice."""
+    from video_studio import models, recipes
+    files = {path for quality in there for _, _, path in models.QUALITY_FILES[quality]}
+    monkeypatch.setattr(models, "installed", lambda folder, path, repo=None: path in files)
+    found = list(api("GET", "config").data["qualities"])
+    assert found[0] == first and sorted(found) == sorted(recipes.QUALITIES)
 
 
 @pytest.mark.parametrize("prompt, direct, wanted", [  # the user's own words stay as they are, also where they sound like ours
@@ -330,7 +340,7 @@ def test_wrong_choices_and_start_pictures_are_refused(api, tmp_path):
     good = API + "media/input/ok.png"
     bodies = [SHOT | {"direct": wrong} for wrong in ("push in", ["push in"], 5, True, {"camera": "orbit "}, {"camera": 5}, {"lens": ["wide"]}, {"film": {"a": 1}}, {"light": "push in"}, [], 0, {"camera": []}, {"camera": 0}, {"camera": False}, {"nope": "x"}, {"nope": "orbit", "camera": "orbit"})]
     bodies += [SHOT | {"picture": wrong} for wrong in (SRC, API + "media/output/gone.png", API + "media/input/../secret.png", API + "media/input/..%2Fsecret.png", str(tmp_path / "secret.png"), API + "media/input/text.png", API + "media/input/empty.png", "ok.png", 5, ["x"], {"a": 1}, True)]
-    bodies += [SHOT | {"picture": good, "quality": quality} for quality in ("small", "best")]
+    bodies += [SHOT | {"picture": good, "quality": quality} for quality in ("strong", "small", "best")]
     assert [body for body in bodies if not refused(api("POST", "task", body))] == []
     assert "Standard" in api("POST", "task", bodies[-1]).data["error"]
 

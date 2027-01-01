@@ -61,7 +61,7 @@ def test_every_workflow_is_valid(comfy, quality, shape, music):
                 assert node["inputs"][key] % 16 == 0
 
 
-@pytest.mark.parametrize("quality", ["standard", "sound"])
+@pytest.mark.parametrize("quality", ["fast", "standard", "sound"])
 def test_a_shot_that_starts_from_a_picture_is_valid(comfy, quality, tmp_path, monkeypatch):
     monkeypatch.setattr(folder_paths, "input_directory", str(tmp_path))
     (tmp_path / "start é.png").write_bytes(b"x")
@@ -74,14 +74,55 @@ def test_a_shot_that_starts_from_a_picture_is_valid(comfy, quality, tmp_path, mo
             resize, = [node["inputs"] for node in workflow.values() if node["class_type"] == "ResizeImageMaskNode"]
             assert resize["resize_type.longer_size"] == 1536 and [kinds[node["inputs"]["image"][0]] for node in workflow.values() if node["class_type"] == "LTXVPreprocess"] == ["ResizeImageMaskNode"]
         starts = [node for node in workflow.values() if node["class_type"] in ("Wan22ImageToVideoLatent", "LTXVImgToVideoInplace") and ("start_image" in node["inputs"] or "image" in node["inputs"])]
-        assert len(starts) == (1 if quality == "standard" else 2) and [node["class_type"] for node in workflow.values()].count("LoadImage") == 1  # LTX makes a draft first and refines it
+        assert len(starts) == (2 if quality == "sound" else 1) and [node["class_type"] for node in workflow.values()].count("LoadImage") == 1  # LTX makes a draft first and refines it
 
 
-@pytest.mark.parametrize("quality", ["small", "best"])
+@pytest.mark.parametrize("quality", ["strong", "small", "best"])
 def test_a_model_without_start_pictures_says_which_ones_can(quality):
-    with pytest.raises(ValueError, match="Standard or With sound"):
+    with pytest.raises(ValueError, match="Fast.*Standard.* or With sound"):
         recipes.shot_workflow("a cat", quality, 1280, 720, 5, 7, "x.png")
     assert "LoadImage" not in str(recipes.shot_workflow("a cat", quality, 1280, 720, 5, 7))
+
+
+def nodes_of(workflow, kind):
+    return [node["inputs"] for node in workflow.values() if node["class_type"] == kind]
+
+
+def test_fast_takes_the_three_steps_it_was_trained_for():
+    workflow = recipes.shot_workflow("a cat", "fast", 1280, 720, 5, 7)
+    assert [node["sigmas"] for node in nodes_of(workflow, "ManualSigmas")] == ["1.0, 0.757, 0.522, 0.0"], "from the page of FastWan: steps 1000, 757 and 522"
+    assert [node["sampler_name"] for node in nodes_of(workflow, "KSamplerSelect")] == ["lcm"], "it needs new noise after each step"
+    lora, = nodes_of(workflow, "LoraLoaderModelOnly")
+    assert "FastWan" in lora["lora_name"] and lora["strength_model"] == 1.0 and nodes_of(workflow, "BasicGuider")[0]["model"][0] in workflow
+    assert workflow[nodes_of(workflow, "BasicGuider")[0]["model"][0]]["class_type"] == "LoraLoaderModelOnly"
+    size, = nodes_of(workflow, "Wan22ImageToVideoLatent")
+    assert (size["width"], size["height"], size["length"]) == (1280, 704, 121)
+
+
+@pytest.mark.parametrize("shape", ["landscape", "portrait", "square"])
+def test_fast_needs_little_graphics_memory_and_never_cuts_a_shot_in_time(shape):
+    size = recipes.QUALITIES["fast"]["sizes"][shape]
+    workflow = recipes.shot_workflow("a cat", "fast", *size, 5, 7)
+    tiles, = nodes_of(workflow, "VAEDecodeTiled")
+    assert not nodes_of(workflow, "VAEDecode") and tiles["tile_size"] ** 2 < size[0] * size[1], "all at once it needs more than 13 GB"
+    assert nodes_of(workflow, "Wan22ImageToVideoLatent")[0]["length"] <= tiles["temporal_size"], "a cut in time can show as a flash"
+
+
+def test_strong_is_best_with_smaller_files_and_a_smaller_picture():
+    def shape(quality):
+        return [(node["class_type"], {key: value for key, value in node["inputs"].items() if key not in ("unet_name", "width", "height")}) for node in recipes.shot_workflow("a cat", quality, 1280, 720, 5, 7).values()]
+    assert shape("strong") == shape("best")
+    assert [node["unet_name"] for node in nodes_of(recipes.shot_workflow("a cat", "strong", 1280, 720, 5, 7), "UNETLoader")] == ["wan2.2_t2v_high_noise_14B_w4a8.safetensors", "wan2.2_t2v_low_noise_14B_w4a8.safetensors"]
+
+
+@pytest.mark.parametrize("quality", models.FREE_COLAB)
+def test_no_model_for_free_colab_is_larger_than_its_memory(quality):
+    assert all(models.GB[os.path.basename(path)] < 12 for _, _, path in models.files_for(quality))
+
+
+def test_a_new_user_gets_a_model_for_free_colab():
+    from video_studio import notebook_client
+    assert recipes.DEFAULT in models.FREE_COLAB and notebook_client.make_video.__defaults__[0] == recipes.DEFAULT
 
 
 def test_longest_video_is_valid(comfy):
