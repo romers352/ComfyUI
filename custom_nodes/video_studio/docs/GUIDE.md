@@ -27,6 +27,7 @@ Cell 2 asks Cloudflare for an address such as `https://some-random-words.tryclou
 - The link ends with a key. Without the key the address shows nothing. **Whoever has the whole link can use your session, see its files and delete them**, so don't post it anywhere. It is also in the output of the cell, so don't share a copy of the notebook while the cell runs. With *save_to_google_drive* its files include the videos of earlier sessions in the folder *Video Studio* of your Drive.
 - The address is new every time and closes when you stop the cell. The videos stay until the session ends.
 - All that you send and see goes through Cloudflare's servers.
+- The first opening can take a minute, because the page has about 550 files. If it stays at the Comfy logo for longer, one of them probably got lost on the way: reload the page (F5). Your browser keeps the files that arrived, so this is quicker. If it still does not open, reload once or twice more. Only then run the cell again and use the new link, because there your browser starts from the beginning.
 - It is a free service without a guarantee. If it does not answer, run the cell again or choose *a new tab, through Google*. That way does not work in browsers that block cookies from other sites.
 
 ## The Agent

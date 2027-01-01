@@ -14,20 +14,27 @@ import pytest
 from aiohttp import web
 from aiohttp.test_utils import TestClient, TestServer
 
+from middleware.cache_middleware import cache_control
 from video_studio import notebook_client as client
-from video_studio.guard import COOKIE, guard
+from video_studio.guard import COOKIE, guard, keep_page_files
 
 KEY = "right-key_123"
 OUTSIDE = {"Cf-Ray": "8a1b2c3d4e5f-FRA"}
 
 
-def visit(*requests):
-    """Send (method, path, headers) one after the other. Returns (status, headers, text) of each."""
+def visit(*requests, status=200, files=None, app=None):
+    """Send (method, path, headers) one after the other. Returns (status, headers, text) of each. ComfyUI answers with this status, or with the files of a folder."""
     async def go():
         async def answer(request):
-            return web.Response(text="inside")
-        app = web.Application(middlewares=[guard(KEY)])
-        app.router.add_route("*", "/{path:.*}", answer)
+            return web.Response(text="inside", status=status)
+        nonlocal app
+        if app is None:
+            app = web.Application(middlewares=[guard(KEY), cache_control])
+            app.on_response_prepare.append(keep_page_files)
+        if files:
+            app.router.add_static("/", files)  # as ComfyUI sends its page
+        else:
+            app.router.add_route("*", "/{path:.*}", answer)
         async with TestClient(TestServer(app)) as browser:
             found = []
             for method, path, headers in requests:
@@ -64,6 +71,74 @@ def test_the_link_lets_in_and_hides_the_key():
     for path in ("/", "/ws", "/api/prompt"):
         _, headers, text = visit(("POST", path, OUTSIDE | {"Cookie": cookie.split(";")[0]}))[0]
         assert text == "inside" and headers["Cloudflare-CDN-Cache-Control"] == "no-store", "a copy at Cloudflare would be open to everybody"
+
+
+FRIEND = OUTSIDE | {"Cookie": f"{COOKIE}={KEY}"}
+PAGE_FILE = "/assets/GraphView-R1kKiXqo.js"
+
+
+def kept(path, headers=FRIEND, status=200):
+    """What the browser is told about keeping this answer."""
+    [(_, answer, _)] = visit(("GET", path, headers), status=status)
+    return answer.get("Cache-Control")
+
+
+@pytest.mark.parametrize("path", [PAGE_FILE, "/assets/main-C7nDa-DE.css", "/assets/inter-latin.woff2", "/assets/images/logo.png"])
+def test_a_reload_fetches_only_the_page_files_that_are_missing(path):
+    """One file that got lost leaves the page at its logo. Without this each reload fetched all 550 again."""
+    [(_, headers, _)] = visit(("GET", path, FRIEND))
+    assert headers["Cache-Control"] == "private, max-age=86400, immutable", "private: only this browser may keep it"
+    assert headers["Cloudflare-CDN-Cache-Control"] == "no-store"
+
+
+@pytest.mark.parametrize("path", ["/extensions/video_studio/studio.js", "/scripts/app.js", "/assets.js", "/api/assets/list.js", "/ASSETS/a.js", "/x/assets/a.js"])
+def test_files_that_can_change_under_the_same_name_are_not_kept(path):
+    assert kept(path) == "no-store"
+
+
+@pytest.mark.parametrize("status", [206, 400, 403, 404, 416, 429, 500, 502])
+def test_a_page_file_that_did_not_arrive_is_not_kept(status):
+    assert kept(PAGE_FILE, status=status) == "no-store"
+
+
+@pytest.mark.parametrize("path, more, status, wanted", [
+    (PAGE_FILE, {}, 200, "private, max-age=86400, immutable"),
+    (PAGE_FILE, {"If-Modified-Since": "Fri, 01 Jan 2100 00:00:00 GMT"}, 304, "private, max-age=86400, immutable"),  # unchanged: the browser goes on keeping it
+    (PAGE_FILE, {"Range": "bytes=0-1"}, 206, "no-store"),
+    (PAGE_FILE, {"Range": "bytes=999-"}, 416, "no-store"),
+    ("/assets/lost-12345678.js", {}, 404, "no-store"),  # otherwise it stays lost for a day
+])
+def test_the_real_file_server_knows_only_at_the_end_whether_a_file_arrived(tmp_path, path, more, status, wanted):
+    (tmp_path / "assets").mkdir()
+    (tmp_path / PAGE_FILE[1:]).write_text("export {}")
+    [(got, headers, _)] = visit(("GET", path, FRIEND | more), files=tmp_path)
+    assert (got, headers["Cache-Control"]) == (status, wanted)
+
+
+@pytest.mark.parametrize("key, outside, told", [(KEY, 403, "private, max-age=86400, immutable"), (None, 200, "no-store")])
+def test_comfyui_gets_the_lock_and_the_kept_files_only_from_the_notebook(tmp_path, monkeypatch, key, outside, told):
+    """The other tests build the server themselves. This one starts the add-on as ComfyUI does."""
+    from server import PromptServer
+    import video_studio
+    (tmp_path / "assets").mkdir()
+    (tmp_path / PAGE_FILE[1:]).write_text("export {}")
+    app = web.Application(middlewares=[cache_control])
+    monkeypatch.setattr(PromptServer, "instance", SimpleNamespace(app=app, routes=web.RouteTableDef(), number=0), raising=False)
+    monkeypatch.setenv("VIDEO_STUDIO_KEY", key) if key else monkeypatch.delenv("VIDEO_STUDIO_KEY", raising=False)
+    asyncio.run(video_studio.VideoStudioExtension().get_node_list())
+    stranger, friend, here = visit(("GET", PAGE_FILE, OUTSIDE), ("GET", PAGE_FILE, FRIEND), ("GET", PAGE_FILE, {}), files=tmp_path, app=app)
+    assert (stranger[0], friend[0], here[0]) == (outside, 200, 200)
+    assert not key or "Cache-Control" not in stranger[1], "the lock is the first layer: no other one has touched the refusal"
+    assert (friend[1]["Cache-Control"], here[1]["Cache-Control"]) == (told, "no-store")
+
+
+def test_a_refusal_is_not_kept():
+    """Otherwise a visitor who then opens the right link would still see it."""
+    assert visit(("GET", PAGE_FILE, OUTSIDE))[0][0] == 403 and kept(PAGE_FILE, OUTSIDE) is None
+
+
+def test_on_the_computer_itself_page_files_are_fetched_as_before():
+    assert kept(PAGE_FILE, {}) == "no-store"
 
 
 def test_on_the_computer_itself_nothing_changes():
